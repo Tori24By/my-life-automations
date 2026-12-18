@@ -1,8 +1,7 @@
 import logging
-from pathlib import Path
 import os
+from pathlib import Path
 import tkinter as tk
-from tkinter import messagebox
 
 try:
     from winotify import Notification
@@ -10,36 +9,40 @@ try:
 except ImportError:
     HAS_WINOTIFY = False
 
+logger = logging.getLogger(__name__)
+
 
 def _open_path(path: Path) -> None:
     try:
         os.startfile(path)  # Windows
     except Exception as exc:
-        logging.warning(f"Não foi possível abrir {path}: {exc}")
+        logger.warning(f"Não foi possível abrir {path}: {exc}")
 
 
 def notify_user(
     title: str,
     message: str,
-    downloads_folder: Path,
+    open_folder: Path,
     log_file: Path,
     icon_file: Path | None = None,
+    app_id: str = "My Life Automations",
+    action_label: str = "Abrir pasta",
 ) -> None:
-    """Exibe toast nativo com ícone/ação; se falhar, abre um card Tkinter estilizado."""
+    """Exibe toast nativo com ação; se falhar, abre um card Tkinter estilizado."""
     if HAS_WINOTIFY:
         try:
             toast = Notification(
-                app_id="Organizador de Downloads",
+                app_id=app_id,
                 title=title,
                 msg=message,
                 icon=str(icon_file) if icon_file and icon_file.exists() else "",
             )
-            toast.add_actions(label="Abrir Downloads", launch=str(downloads_folder))
+            toast.add_actions(label=action_label, launch=str(open_folder))
             toast.add_actions(label="Ver log", launch=str(log_file))
             toast.show()
             return
         except Exception as exc:
-            logging.warning(f"Falha ao exibir toast nativo: {exc}")
+            logger.warning(f"Falha ao exibir toast nativo: {exc}")
 
     root = tk.Tk()
     root.overrideredirect(True)
@@ -99,7 +102,7 @@ def notify_user(
 
     tk.Button(
         actions,
-        text="Abrir Downloads",
+        text=action_label,
         bg="#EC4899",
         fg="#FFFFFF",
         activebackground="#DB2777",
@@ -108,7 +111,7 @@ def notify_user(
         padx=10,
         pady=3,
         font=("Segoe UI", 8, "bold"),
-        command=lambda: (_open_path(downloads_folder), root.destroy()),
+        command=lambda: (_open_path(open_folder), root.destroy()),
     ).pack(side="left", padx=(0, 8))
 
     tk.Button(

@@ -3,8 +3,13 @@ from datetime import datetime
 import logging
 from pathlib import Path
 import shutil
+import sys
 
-from notifier import notify_user
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from shared.notifier import notify_user
 
 BASE_DIR = Path(__file__).resolve().parent
 LOG_FILE = BASE_DIR / "organizer.log"
@@ -149,9 +154,11 @@ def organize_folder(
         notify_user(
             title=title,
             message=msg,
-            downloads_folder=folder,
+            open_folder=folder,
             log_file=LOG_FILE,
             icon_file=ICON_FILE,
+            app_id="Organizador de Downloads",
+            action_label="Abrir pasta",
         )
 
     return moved_count
