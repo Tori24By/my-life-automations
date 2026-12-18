@@ -1,1 +1,2 @@
 winotify>=0.1.8
+pytest
