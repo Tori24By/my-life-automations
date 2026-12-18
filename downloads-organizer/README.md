@@ -17,6 +17,6 @@ Script em Python (`pathlib` + `shutil`) que varre a pasta `Downloads`, separa ar
 ```
 2. Execute o script:
    ```bash
-   python organizador_downloads.py
+   python organizer.py
 ```
 3. Para mover arquivos de verdade, defina `DRY_RUN = False` no código.
