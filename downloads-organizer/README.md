@@ -1,6 +1,13 @@
 # Organizador Automático de Downloads
 
-Script em Python (`pathlib` + `shutil`) que varre a pasta `Downloads`, separa arquivos por categoria em subpastas, evita sobrescrita adicionando sufixos (`_1`, `_2`...), registra auditoria em `organizer.log` e exibe uma notificação amigável e fofa no Windows.
+Automação em Python (`pathlib` + `shutil`) que varre uma pasta (por padrão `~/Downloads`), separa arquivos por categoria em subpastas, evita sobrescrita adicionando sufixos (`_1`, `_2`...), registra auditoria em `organizer.log` e exibe uma notificação amigável e personalizada no Windows.
+
+## Estrutura do projeto
+- `organizer.py`: CLI (`argparse`), categorias, movimentação segura, resumo e logging
+- `notifier.py`: toast nativo do Windows (`winotify`) com ações + fallback em card Tkinter
+- `tests/test_organizer.py`: testes unitários com `pytest`
+- `assets/icon.png`: ícone opcional para o toast
+- `requirements.txt`: dependências opcionais/leves
 
 ## Categorias padrão
 - **Docs**: `.pdf`, `.docx`, `.doc`, `.xlsx`, `.pptx`, `.txt`, `.md`
@@ -14,9 +21,3 @@ Script em Python (`pathlib` + `shutil`) que varre a pasta `Downloads`, separa ar
 1. Instale a dependência de notificação (opcional, com fallback para `tkinter`):
    ```bash
    pip install -r requirements.txt
-```
-2. Execute o script:
-   ```bash
-   python organizador_downloads.py
-```
-3. Para mover arquivos de verdade, defina `DRY_RUN = False` no código.
