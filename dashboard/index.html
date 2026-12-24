@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Life Automations — Painel Central</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-dark: #1a1a2e;
+  --bg-panel: #16213e;
+  --bg-card: #0f3460;
+  --accent-gold: #e2b53e;
+  --accent-green: #4ade80;
+  --accent-pink: #f472b6;
+  --accent-blue: #60a5fa;
+  --accent-purple: #c084fc;
+  --accent-orange: #fb923c;
+  --text-light: #e8d5b7;
+  --text-dim: #9ca3af;
+  --border-pixel: #e2b53e;
+}
+
+body {
+  background: var(--bg-dark);
+  color: var(--text-light);
+  font-family: 'VT323', monospace;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Stars background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.4) 1px, transparent 1px),
+    radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.3) 1px, transparent 1px),
+    radial-gradient(1px 1px at 50% 10%, rgba(255,255,255,0.5) 1px, transparent 1px),
+    radial-gradient(1px 1px at 70% 80%, rgba(255,255,255,0.3) 1px, transparent 1px),
+    radial-gradient(1px 1px at 90% 40%, rgba(255,255,255,0.4) 1px, transparent 1px),
+    radial-gradient(2px 2px at 15% 85%, rgba(226,181,62,0.3) 1px, transparent 1px),
+    radial-gradient(2px 2px at 85% 15%, rgba(226,181,62,0.3) 1px, transparent 1px);
+  pointer-events: none;
+  z-index: 0;
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+  0% { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+
+/* Pixel border mixin */
+.pixel-border {
+  border: 3px solid var(--border-pixel);
+  box-shadow:
+    inset 0 0 0 1px rgba(0,0,0,0.5),
+    0 0 0 1px rgba(0,0,0,0.5),
+    4px 4px 0 rgba(0,0,0,0.3);
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 2rem 1rem 1rem;
+  position: relative;
+  z-index: 1;
+}
+
+.header h1 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 1.5rem;
+  color: var(--accent-gold);
+  text-shadow: 3px 3px 0 rgba(0,0,0,0.5);
+  margin-bottom: 0.5rem;
+}
+
+.header .subtitle {
+  font-size: 1.3rem;
+  color: var(--text-dim);
+}
+
+.header .season-bar {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.season-tag {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.6rem;
+  padding: 4px 10px;
+  border-radius: 2px;
+  background: var(--bg-card);
+  color: var(--accent-gold);
+  border: 2px solid var(--border-pixel);
+}
+
+/* Main Grid */
+.main {
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* Category Section */
+.category {
+  margin-bottom: 2.5rem;
+}
+
+.category-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px dashed var(--border-pixel);
+}
+
+.category-icon {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  image-rendering: pixelated;
+}
+
+.category-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.85rem;
+  color: var(--accent-gold);
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+}
+
+.category-desc {
+  font-size: 1.1rem;
+  color: var(--text-dim);
+}
+
+/* Cards Grid */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+/* Individual Card */
+.card {
+  background: var(--bg-panel);
+  border: 3px solid var(--border-pixel);
+  box-shadow:
+    inset 0 0 0 1px rgba(0,0,0,0.3),
+    4px 4px 0 rgba(0,0,0,0.3);
+  padding: 1.2rem;
+  position: relative;
+  transition: transform 0.15s, box-shadow 0.15s;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow:
+    inset 0 0 0 1px rgba(0,0,0,0.3),
+    6px 6px 0 rgba(0,0,0,0.4);
+}
+
+.card:hover .card-glow {
+  opacity: 1;
+}
+
+.card-glow {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.card-pixel-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  background: var(--bg-dark);
+  border: 2px solid var(--border-pixel);
+  image-rendering: pixelated;
+}
+
+.card-name {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.65rem;
+  line-height: 1.4;
+  color: var(--text-light);
+}
+
+.card-desc {
+  font-size: 1.1rem;
+  color: var(--text-dim);
+  line-height: 1.4;
+  margin-bottom: 0.75rem;
+}
+
+/* Tags */
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tag {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.45rem;
+  padding: 3px 6px;
+  border: 1px solid;
+  background: rgba(0,0,0,0.3);
+}
+
+.tag-cli { color: var(--accent-green); border-color: var(--accent-green); }
+.tag-notify { color: var(--accent-pink); border-color: var(--accent-pink); }
+.tag-report { color: var(--accent-blue); border-color: var(--accent-blue); }
+.tag-watch { color: var(--accent-purple); border-color: var(--accent-purple); }
+.tag-scan { color: var(--accent-orange); border-color: var(--accent-orange); }
+.tag-auto { color: var(--accent-gold); border-color: var(--accent-gold); }
+
+/* Status indicator */
+.card-status {
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  box-shadow: 0 0 6px var(--accent-green);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 2rem 1rem;
+  position: relative;
+  z-index: 1;
+}
+
+.footer-art {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.5rem;
+  color: var(--accent-gold);
+  opacity: 0.5;
+  line-height: 1.6;
+}
+
+.footer p {
+  font-size: 1rem;
+  color: var(--text-dim);
+  margin-top: 0.5rem;
+}
+
+/* Scroll bar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-dark); }
+::-webkit-scrollbar-thumb { background: var(--border-pixel); border: 1px solid var(--bg-dark); }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .header h1 { font-size: 1rem; }
+  .cards-grid { grid-template-columns: 1fr; }
+  .category-title { font-size: 0.7rem; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <h1>My Life Automations</h1>
+  <div class="subtitle">Painel Central da Vitória</div>
+  <div class="season-bar">
+    <span class="season-tag">9 automações</span>
+    <span class="season-tag">3 categorias</span>
+    <span class="season-tag">Python 3.13</span>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- CATEGORIA 1: Eficiência da Máquina -->
+  <section class="category">
+    <div class="category-header">
+      <div class="category-icon">🖥️</div>
+      <div>
+        <div class="category-title">Eficiência da Máquina</div>
+        <div class="category-desc">Mantém seu notebook rápido, limpo e organizado</div>
+      </div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card" onclick="toggleDetails(this)">
+        <div class="card-glow" style="background: linear-gradient(90deg, var(--accent-green), transparent);"></div>
+        <div class="card-status"></div>
+        <div class="card-top">
+          <div class="card-pixel-icon">📂</div>
+          <div class="card-name">Downloads<br>Organizer</div>
+        </div>
+        <div class="card-desc">Organiza downloads em 12 categorias automaticamente. Watch mode em tempo real. Undo para reverter.</div>
+        <div class="card-tags">
+          <span class="tag tag-cli">--watch</span>
+          <span class="tag tag-cli">--undo</span>
+          <span class="tag tag-notify">notificação</span>
+          <span class="tag tag-auto">12 categorias</span>
+        </div>
+        <div class="card-details" style="display:none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-pixel);">
+          <code style="font-size: 1rem; color: var(--accent-green); display:block; margin-bottom: 4px;">python organizer.py</code>
+          <code style="font-size: 1rem; color: var(--accent-green); display:block; margin-bottom: 4px;">python organizer.py --watch</code>
+          <code style="font-size: 1rem; color: var(--accent-green); display:block;">python organizer.py --undo</code>
+        </div>
+      </div>
+
+      <div class="card" onclick="toggleDetails(this)">
+        <div class="card-glow" style="background: linear-gradient(90deg, var(--accent-pink), transparent);"></div>
+        <div class="card-status"></div>
+        <div class="card-top">
+          <div class="card-pixel-icon">🔍</div>
+          <div class="card-name">Duplicate<br>Cleaner</div>
+        </div>
+        <div class="card-desc">Detecta duplicatas por SHA-256 com pre-filtro por tamanho. Relatório markdown. Purge seguro.</div>
+        <div class="card-tags">
+          <span class="tag tag-report">--report</span>
+          <span class="tag tag-cli">--purge</span>
+          <span class="tag tag-scan">SHA-256</span>
+          <span class="tag tag-notify">notificação</span>
+        </div>
+        <div class="card-details" style="display:none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-pixel);">
+          <code style="font-size: 1rem; color: var(--accent-green); display:block; margin-bottom: 4px;">python cleaner.py --report</code>
+          <code style="font-size: 1rem; color: var(--accent-green); display:block;">python cleaner.py --purge</code>
+        </div>
+      </div>
+
+      <div class="card" onclick="toggleDetails(this)">
+        <div class="card-glow" style="background: linear-gradient(90deg, var(--accent-blue), transparent);"></div>
+        <div class="card-status"></div>
+        <div class="card-top">
+          <div class="card-pixel-icon">💾</div>
+          <div class="card-name">Disk Space<br>Sentinel</div>
+        </div>
+        <div class="card-desc">Monitora espaço em disco, top pastas e arquivos. Histórico CSV com análise de tendência.</div>
+        <div class="card-tags">
+          <span class="tag tag-scan">--history</span>
+          <span class="tag tag-report">tendência</span>
+          <span class="tag tag-notify">alerta</span>
+        </div>
+        <div class="card-details" style="display:none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-pixel);">
+          <code style="font-size: 1rem; color: var(--accent-green); display:block; margin-bottom: 4px;">python sentinel.py</code>
+          <code style="font-size: 1rem; color: var(--accent-green); display:block;">python sentinel.py --history 20</code>
+        </div>
+      </div>
+
+      <div class="card" onclick="toggleDetails(this)">
+        <div class="card-glow" style="background: linear-gradient(90deg, var(--accent-orange), transparent);"></div>
+        <div class="card-status"></div>
+        <div class="card-top">
+          <div class="card-pixel-icon">🧹</div>
+          <div class="card-name">Cache &amp; Temp<br>Cleaner</div>
+        </div>
+        <div class="card-desc">Limpa caches de Chrome, Edge, Firefox, %TEMP% e thumbnails do Windows.</div>
+        <div class="card-tags">
+          <span class="tag tag-scan">--scan</span>
+          <span class="tag tag-cli">browsers</span>
+          <span class="tag tag-notify">notificação</span>
+        </div>
+        <div class="card-details" style="display:none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-pixel);">
+          <code style="font-size: 1rem; color: var(--accent-green); display:block; margin-bottom: 4px;">python cleaner_cache.py --scan</code>
+          <code style="font-size: 1rem; color: var(--accent-green); display:block;">python cleaner_cache.py --max-age-days 3</code>
+        </div>
+      </div>
+
+      <div class="card" onclick="toggleDetails(this)">
+        <div class="card-glow" style="background: linear-gradient(90deg, var(--accent-purple), transparent);"></div>
+        <div class="card-status"></div>
+        <div class="card-top">
+          <div class="card-pixel-icon">🚀</div>
+          <div class="card-name">Startup<br>Optimizer</div>
+        </div>
+        <div class="card-desc">Audita programas de inicialização. Classifica como essencial, desativável ou para avaliar.</div>
+        <div class="card-tags">
+          <span class="tag tag-report">--report</span>
+          <span class="tag tag-scan">registry</span>
+          <span class="tag tag-auto">classificação</span>
+        </div>
+        <div class="card-details" style="display:none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-pixel);">
+          <code style="font-size: 1rem; color: var(--accent-green); display:block;">python startup_optimizer.py --report</code>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CATEGORIA 2: Monitoramento & Saúde -->
+  <section class="category">
+    <div class="category-header">
+      <div class="category-icon">📊</div>
+      <div>
+        <div class="category-title">Monitoramento &amp; Saúde</div>
+        <div class="category-desc">Vigia CPU, RAM, bateria e conexão em tempo real</div>
+      </div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card" onclick="toggleDetails(this)">
+        <div class="card-glow" style="background: linear-gradient(90deg, var(--accent-pink), transparent);"></div>
+        <div class="card-status"></div>
+        <div class="card-top">
+          <div class="card-pixel-icon">⚡</div>
+          <div class="card-name">Process<br>Sentinel</div>
+        </div>
+        <div class="card-desc">Monitora CPU e RAM. Lista processos mais pesados. Alerta quando recursos passam do threshold.</div>
+        <div class="card-tags">
+          <span class="tag tag-report">--report</span>
+          <span class="tag tag-notify">alerta</span>
+          <span class="tag tag-scan">psutil</span>
+        </div>
+        <div class="card-details" style="display:none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-pixel);">
+          <code style="font-size: 1rem; color: var(--accent-green); display:block; margin-bottom: 4px;">python process_sentinel.py --report</code>
+          <code style="font-size: 1rem; color: var(--accent-green); display:block;">python process_sentinel.py --cpu-threshold 70 --ram-threshold 85</code>
+        </div>
+      </div>
+
+      <div class="card" onclick="toggleDetails(this)">
+        <div class="card-glow" style="background: linear-gradient(90deg, var(--accent-green), transparent);"></div>
+        <div class="card-status"></div>
+        <div class="card-top">
+          <div class="card-pixel-icon">🔋</div>
+          <div class="card-name">Battery<br>Monitor</div>
+        </div>
+        <div class="card-desc">Rastreia saúde da bateria, ciclos de carga e hábitos. Histórico CSV com alertas inteligentes.</div>
+        <div class="card-tags">
+          <span class="tag tag-scan">--history</span>
+          <span class="tag tag-report">--report</span>
+          <span class="tag tag-notify">alerta</span>
+          <span class="tag tag-auto">saúde %</span>
+        </div>
+        <div class="card-details" style="display:none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-pixel);">
+          <code style="font-size: 1rem; color: var(--accent-green); display:block; margin-bottom: 4px;">python battery_monitor.py --report</code>
+          <code style="font-size: 1rem; color: var(--accent-green); display:block;">python battery_monitor.py --history 20</code>
+        </div>
+      </div>
+
+      <div class="card" onclick="toggleDetails(this)">
+        <div class="card-glow" style="background: linear-gradient(90deg, var(--accent-blue), transparent);"></div>
+        <div class="card-status"></div>
+        <div class="card-top">
+          <div class="card-pixel-icon">📶</div>
+          <div class="card-name">WiFi<br>Monitor</div>
+        </div>
+        <div class="card-desc">Mede sinal, latência e perda de pacotes. Detecta quedas. Histórico de qualidade da conexão.</div>
+        <div class="card-tags">
+          <span class="tag tag-scan">--history</span>
+          <span class="tag tag-report">--report</span>
+          <span class="tag tag-notify">alerta</span>
+          <span class="tag tag-cli">ping</span>
+        </div>
+        <div class="card-details" style="display:none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-pixel);">
+          <code style="font-size: 1rem; color: var(--accent-green); display:block; margin-bottom: 4px;">python wifi_monitor.py --report</code>
+          <code style="font-size: 1rem; color: var(--accent-green); display:block;">python wifi_monitor.py --history</code>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CATEGORIA 3: Segurança & Backup -->
+  <section class="category">
+    <div class="category-header">
+      <div class="category-icon">🛡️</div>
+      <div>
+        <div class="category-title">Segurança &amp; Backup</div>
+        <div class="category-desc">Protege seus arquivos e mantém cópias seguras</div>
+      </div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card" onclick="toggleDetails(this)">
+        <div class="card-glow" style="background: linear-gradient(90deg, var(--accent-gold), transparent);"></div>
+        <div class="card-status"></div>
+        <div class="card-top">
+          <div class="card-pixel-icon">💼</div>
+          <div class="card-name">Auto<br>Backup</div>
+        </div>
+        <div class="card-desc">Backup incremental de Documents e Desktop. Ignora node_modules, .venv e temporários. Relatório detalhado.</div>
+        <div class="card-tags">
+          <span class="tag tag-auto">incremental</span>
+          <span class="tag tag-report">--report</span>
+          <span class="tag tag-notify">notificação</span>
+          <span class="tag tag-cli">--sources</span>
+        </div>
+        <div class="card-details" style="display:none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-pixel);">
+          <code style="font-size: 1rem; color: var(--accent-green); display:block; margin-bottom: 4px;">python auto_backup.py --report</code>
+          <code style="font-size: 1rem; color: var(--accent-green); display:block;">python auto_backup.py --sources ~/Projects ~/Desktop --dest D:\Backups</code>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Run All -->
+  <section class="category">
+    <div class="category-header">
+      <div class="category-icon">🎮</div>
+      <div>
+        <div class="category-title">Orquestrador</div>
+        <div class="category-desc">Roda todas as automações de uma vez</div>
+      </div>
+    </div>
+    <div class="cards-grid">
+      <div class="card" onclick="toggleDetails(this)" style="border-color: var(--accent-gold); background: linear-gradient(135deg, var(--bg-panel), rgba(226,181,62,0.1));">
+        <div class="card-glow" style="background: linear-gradient(90deg, var(--accent-gold), var(--accent-pink), transparent);"></div>
+        <div class="card-status" style="background: var(--accent-gold); box-shadow: 0 0 6px var(--accent-gold);"></div>
+        <div class="card-top">
+          <div class="card-pixel-icon" style="border-color: var(--accent-gold);">⭐</div>
+          <div class="card-name">Run All</div>
+        </div>
+        <div class="card-desc">Organiza downloads → limpa duplicatas → checa disco. Notificação única com resumo completo. Configurável via config.toml.</div>
+        <div class="card-tags">
+          <span class="tag tag-auto">config.toml</span>
+          <span class="tag tag-notify">resumo único</span>
+          <span class="tag tag-cli">3-em-1</span>
+        </div>
+        <div class="card-details" style="display:none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--accent-gold);">
+          <code style="font-size: 1rem; color: var(--accent-gold); display:block; margin-bottom: 4px;">python run_all.py</code>
+          <code style="font-size: 1rem; color: var(--accent-gold); display:block;">python run_all.py --dry-run</code>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-art">
+    ╔══════════════════════════════╗<br>
+    ║&nbsp; &nbsp;my-life-automations v2.0 &nbsp; &nbsp;║<br>
+    ║&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;made with 💜 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;║<br>
+    ╚══════════════════════════════╝
+  </div>
+  <p>Clique em qualquer card para ver os comandos</p>
+</footer>
+
+<script>
+function toggleDetails(card) {
+  const details = card.querySelector('.card-details');
+  if (details) {
+    details.style.display = details.style.display === 'none' ? 'block' : 'none';
+  }
+}
+</script>
+
+</body>
+</html>

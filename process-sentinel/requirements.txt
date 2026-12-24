@@ -1,0 +1,2 @@
+psutil>=5.9
+winotify>=0.1.8
