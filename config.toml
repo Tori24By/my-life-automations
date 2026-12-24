@@ -1,0 +1,20 @@
+# Configuração central do my-life-automations
+# Edite aqui para personalizar todas as automações de uma vez.
+
+[general]
+user_tag = "Vitória"
+downloads_folder = "~/Downloads"
+notify_on_empty = false
+
+[organizer]
+dry_run = false
+
+[cleaner]
+orphan_days = 3
+dry_run = false
+
+[sentinel]
+drive = "C:/"
+min_free_pct = 15.0
+top_n = 5
+top_files = 10

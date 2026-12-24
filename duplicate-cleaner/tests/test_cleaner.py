@@ -79,3 +79,50 @@ def test_dry_run_does_not_move_anything(
     assert b.exists()
     assert not (tmp_path / "_Review").exists()
     assert notified == []
+
+
+def test_size_prefilter_skips_unique_sizes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(cleaner, "notify_user", lambda **kwargs: None)
+
+    (tmp_path / "unique_small.txt").write_bytes(b"a")
+    (tmp_path / "unique_medium.txt").write_bytes(b"ab")
+    (tmp_path / "unique_large.txt").write_bytes(b"abc")
+
+    dups, orphans = cleaner.clean_folder(tmp_path, dry_run=False, quiet=True)
+    assert dups == 0
+    assert orphans == 0
+
+
+def test_report_generation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(cleaner, "notify_user", lambda **kwargs: None)
+    report_file = tmp_path / "report.md"
+    monkeypatch.setattr(cleaner, "REPORT_FILE", report_file)
+
+    (tmp_path / "orig.pdf").write_bytes(b"conteudo")
+    (tmp_path / "copia.pdf").write_bytes(b"conteudo")
+
+    dups, _ = cleaner.clean_folder(tmp_path, dry_run=False, quiet=True, report=True)
+    assert dups == 1
+    assert report_file.exists()
+    content = report_file.read_text(encoding="utf-8")
+    assert "Duplicatas encontradas" in content
+    assert "orig.pdf" in content or "copia.pdf" in content
+
+
+def test_purge_review_deletes_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(cleaner, "notify_user", lambda **kwargs: None)
+
+    review = tmp_path / "_Review" / "duplicates"
+    review.mkdir(parents=True)
+    (review / "lixo.pdf").write_bytes(b"conteudo")
+    (review / "lixo2.pdf").write_bytes(b"conteudo2")
+
+    count = cleaner.purge_review(tmp_path, quiet=True)
+    assert count == 2
+    assert not (tmp_path / "_Review").exists()

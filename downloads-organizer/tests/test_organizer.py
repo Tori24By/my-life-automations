@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 import sys
 import pytest
 
@@ -14,10 +15,25 @@ import organizer
     [
         (".pdf", "Docs"),
         (".PDF", "Docs"),
+        (".csv", "Docs"),
         (".png", "Images"),
+        (".heic", "Images"),
         (".zip", "Archives"),
+        (".tar", "Archives"),
         (".exe", "Installers"),
         (".py", "Code"),
+        (".ts", "Code"),
+        (".yaml", "Code"),
+        (".mp4", "Videos"),
+        (".mkv", "Videos"),
+        (".mp3", "Audio"),
+        (".flac", "Audio"),
+        (".ttf", "Fonts"),
+        (".woff2", "Fonts"),
+        (".epub", "Ebooks"),
+        (".psd", "3D & Design"),
+        (".stl", "3D & Design"),
+        (".torrent", "Torrents"),
         (".iso", "Others"),
     ],
 )
@@ -84,3 +100,46 @@ def test_organize_folder_quiet_without_notify_suppresses_popup(
     assert count == 1
     assert (tmp_path / "Docs" / "notas.txt").exists()
     assert notified == []
+
+
+def test_organize_creates_manifest_and_undo_restores(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(organizer, "notify_user", lambda **kwargs: None)
+    monkeypatch.setattr(organizer, "MANIFEST_FILE", tmp_path / "last_run.json")
+
+    (tmp_path / "relatorio.pdf").write_text("pdf", encoding="utf-8")
+    (tmp_path / "foto.png").write_bytes(b"img")
+
+    count = organizer.organize_folder(tmp_path, dry_run=False, quiet=True)
+    assert count == 2
+    assert (tmp_path / "Docs" / "relatorio.pdf").exists()
+    assert (tmp_path / "Images" / "foto.png").exists()
+
+    manifest = tmp_path / "last_run.json"
+    assert manifest.exists()
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    assert len(data["moves"]) == 2
+
+    restored = organizer.undo_last_run()
+    assert restored == 2
+    assert (tmp_path / "relatorio.pdf").exists()
+    assert (tmp_path / "foto.png").exists()
+
+
+def test_organize_moves_new_categories(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(organizer, "notify_user", lambda **kwargs: None)
+
+    (tmp_path / "video.mp4").write_bytes(b"vid")
+    (tmp_path / "musica.mp3").write_bytes(b"audio")
+    (tmp_path / "fonte.ttf").write_bytes(b"font")
+    (tmp_path / "livro.epub").write_bytes(b"book")
+
+    count = organizer.organize_folder(tmp_path, dry_run=False, quiet=True)
+    assert count == 4
+    assert (tmp_path / "Videos" / "video.mp4").exists()
+    assert (tmp_path / "Audio" / "musica.mp3").exists()
+    assert (tmp_path / "Fonts" / "fonte.ttf").exists()
+    assert (tmp_path / "Ebooks" / "livro.epub").exists()

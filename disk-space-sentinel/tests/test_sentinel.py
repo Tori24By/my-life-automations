@@ -68,3 +68,38 @@ def test_run_sentinel_dry_run_suppresses_notify(
 
     assert alert is True
     assert notified == []
+
+
+def test_get_top_files_finds_largest(tmp_path: Path) -> None:
+    (tmp_path / "small.txt").write_bytes(b"x" * 10)
+    (tmp_path / "big.bin").write_bytes(b"y" * 5000)
+    (tmp_path / "medium.dat").write_bytes(b"z" * 500)
+
+    top = sentinel.get_top_files(tmp_path, top_n=2)
+    assert len(top) == 2
+    assert top[0][0].name == "big.bin"
+    assert top[1][0].name == "medium.dat"
+
+
+def test_save_and_show_history(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    history_file = tmp_path / "test_history.csv"
+    monkeypatch.setattr(sentinel, "HISTORY_FILE", history_file)
+
+    stats1 = {"total_gb": 500.0, "used_gb": 400.0, "free_gb": 100.0, "free_pct": 20.0}
+    stats2 = {"total_gb": 500.0, "used_gb": 420.0, "free_gb": 80.0, "free_pct": 16.0}
+
+    sentinel.save_history(stats1)
+    sentinel.save_history(stats2)
+
+    assert history_file.exists()
+    rows = sentinel.show_history(last_n=10)
+    assert len(rows) == 2
+    assert float(rows[0]["free_pct"]) == 20.0
+    assert float(rows[1]["free_pct"]) == 16.0
+
+
+def test_format_size() -> None:
+    assert sentinel._format_size(500) == "500 B"
+    assert "KB" in sentinel._format_size(2048)
+    assert "MB" in sentinel._format_size(5 * 1024 * 1024)
+    assert "GB" in sentinel._format_size(3 * 1024 * 1024 * 1024)
