@@ -61,6 +61,25 @@ body {
   text-shadow: 0 0 20px rgba(240,200,68,.3);
   letter-spacing: 2px;
 }
+.header-actions {
+  display: flex;
+  justify-content: center;
+  gap: .5rem;
+  margin-top: .6rem;
+}
+.header-btn {
+  font-family: var(--font-pixel);
+  font-size: .38rem;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg2);
+  color: var(--gold);
+  cursor: pointer;
+  transition: all .2s;
+}
+.header-btn:hover { background: rgba(240,200,68,.2); transform: translateY(-1px) }
+.header-btn.active { background: rgba(240,200,68,.3); border-color: var(--gold) }
 
 /* ── System health summary ── */
 .health-row {
@@ -311,6 +330,339 @@ body {
   cursor: grab;
 }
 #projectGraph:active { cursor: grabbing }
+
+/* ── Search bar ── */
+.search-wrap {
+  position: relative;
+  margin-bottom: 1.25rem;
+}
+.search-input {
+  width: 100%;
+  padding: .7rem 1rem .7rem 2.5rem;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  outline: none;
+  transition: border-color .3s, box-shadow .3s;
+}
+.search-input::placeholder { color: var(--dim); opacity: .6 }
+.search-input:focus { border-color: var(--gold); box-shadow: 0 0 12px rgba(240,200,68,.15) }
+.search-icon {
+  position: absolute;
+  left: .8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.1rem;
+  color: var(--dim);
+  pointer-events: none;
+}
+.search-results {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 0 0 var(--radius) var(--radius);
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 50;
+  display: none;
+}
+.search-results.show { display: block }
+.search-item {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .5rem .8rem;
+  cursor: pointer;
+  transition: background .15s;
+  border-bottom: 1px solid rgba(240,200,68,.1);
+}
+.search-item:hover { background: var(--surface) }
+.search-item:last-child { border-bottom: none }
+.search-item-icon { font-size: 1.2rem; flex-shrink: 0 }
+.search-item-title { font-size: 1rem; color: var(--text) }
+.search-item-cat { font-family: var(--font-pixel); font-size: .35rem; color: var(--dim) }
+
+/* ── Pomodoro widget ── */
+.pomo-widget {
+  background: var(--bg2);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+  display: none;
+}
+.pomo-widget.active { display: block }
+.pomo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: .8rem;
+}
+.pomo-title {
+  font-family: var(--font-pixel);
+  font-size: .55rem;
+  color: var(--gold);
+}
+.pomo-close {
+  background: none;
+  border: none;
+  color: var(--dim);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+.pomo-body {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.pomo-hourglass {
+  width: 80px;
+  height: 100px;
+  position: relative;
+}
+.pomo-hourglass svg { width: 100%; height: 100% }
+.pomo-timer {
+  text-align: center;
+}
+.pomo-time {
+  font-family: var(--font-pixel);
+  font-size: 1.5rem;
+  color: var(--gold);
+  letter-spacing: 2px;
+}
+.pomo-phase {
+  font-family: var(--font-pixel);
+  font-size: .4rem;
+  color: var(--cyan);
+  margin-top: .3rem;
+}
+.pomo-cycle-info {
+  font-size: .9rem;
+  color: var(--dim);
+  margin-top: .2rem;
+}
+.pomo-controls {
+  display: flex;
+  gap: .5rem;
+  margin-top: .5rem;
+}
+.pomo-btn {
+  font-family: var(--font-pixel);
+  font-size: .38rem;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all .2s;
+}
+.pomo-btn.start { background: var(--green); color: #000; border-color: var(--green) }
+.pomo-btn.pause { background: var(--orange); color: #000; border-color: var(--orange) }
+.pomo-btn.stop { background: var(--red); color: #fff; border-color: var(--red) }
+.pomo-btn:hover { transform: translateY(-1px); filter: brightness(1.2) }
+.pomo-config {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pomo-config label {
+  font-family: var(--font-pixel);
+  font-size: .32rem;
+  color: var(--dim);
+}
+.pomo-config input, .pomo-config select {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: .9rem;
+  padding: 2px 6px;
+  width: 50px;
+}
+.pomo-config select { width: auto }
+.pomo-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: .5rem;
+  margin-top: .8rem;
+  padding-top: .8rem;
+  border-top: 1px solid var(--border);
+}
+.pomo-stat {
+  text-align: center;
+}
+.pomo-stat-val {
+  font-family: var(--font-pixel);
+  font-size: .5rem;
+  color: var(--gold);
+}
+.pomo-stat-lbl {
+  font-size: .8rem;
+  color: var(--dim);
+  margin-top: .15rem;
+}
+
+/* ── Notes panel ── */
+.notes-section {
+  background: var(--bg2);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+}
+.notes-head {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .7rem 1rem;
+  background: var(--bg3);
+  cursor: pointer;
+  user-select: none;
+}
+.notes-head:hover { background: var(--surface) }
+.notes-title { font-family: var(--font-pixel); font-size: .6rem; color: var(--pink) }
+.notes-body { padding: .8rem; display: none }
+.notes-section.open .notes-body { display: block }
+.notes-arrow {
+  font-size: .7rem;
+  color: var(--pink);
+  transition: transform .25s;
+}
+.notes-section:not(.open) .notes-arrow { transform: rotate(-90deg) }
+.note-add-bar {
+  display: flex;
+  gap: .4rem;
+  margin-bottom: .6rem;
+}
+.note-input {
+  flex: 1;
+  padding: .4rem .6rem;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  outline: none;
+}
+.note-input:focus { border-color: var(--gold) }
+.note-add-btn {
+  font-family: var(--font-pixel);
+  font-size: .35rem;
+  padding: 4px 10px;
+  background: var(--pink);
+  color: #000;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.note-list { list-style: none }
+.note-item {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  padding: .4rem .3rem;
+  border-bottom: 1px solid rgba(240,200,68,.08);
+  font-size: 1rem;
+}
+.note-item:last-child { border-bottom: none }
+.note-text { flex: 1; word-break: break-word }
+.note-text a { color: var(--cyan); text-decoration: none }
+.note-text a:hover { text-decoration: underline }
+.note-del {
+  background: none;
+  border: none;
+  color: var(--red);
+  cursor: pointer;
+  font-size: .9rem;
+  opacity: .5;
+  flex-shrink: 0;
+}
+.note-del:hover { opacity: 1 }
+.note-time {
+  font-size: .75rem;
+  color: var(--dim);
+  flex-shrink: 0;
+}
+
+/* ── Study Links panel ── */
+.links-section {
+  background: var(--bg2);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+}
+.links-head {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .7rem 1rem;
+  background: var(--bg3);
+  cursor: pointer;
+  user-select: none;
+}
+.links-head:hover { background: var(--surface) }
+.links-title { font-family: var(--font-pixel); font-size: .6rem; color: var(--blue) }
+.links-body { padding: .8rem; display: none }
+.links-section.open .links-body { display: block }
+.links-arrow {
+  font-size: .7rem;
+  color: var(--blue);
+  transition: transform .25s;
+}
+.links-section:not(.open) .links-arrow { transform: rotate(-90deg) }
+.links-cat-title {
+  font-family: var(--font-pixel);
+  font-size: .4rem;
+  color: var(--gold);
+  margin: .6rem 0 .3rem;
+  padding-bottom: .2rem;
+  border-bottom: 1px solid rgba(240,200,68,.15);
+}
+.links-cat-title:first-child { margin-top: 0 }
+.link-item {
+  display: block;
+  padding: .25rem .4rem;
+  color: var(--cyan);
+  text-decoration: none;
+  font-size: .95rem;
+  border-radius: 3px;
+  transition: background .15s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.link-item:hover { background: var(--surface); text-decoration: underline }
+
+/* ── AI Tools section ── */
+.ai-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: .6rem; padding: .6rem;
+}
+.ai-tool-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: .6rem .4rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all .2s;
+}
+.ai-tool-card:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 0 12px rgba(240,200,68,.2) }
+.ai-tool-icon { font-size: 1.8rem; margin-bottom: .3rem }
+.ai-tool-name { font-family: var(--font-pixel); font-size: .5rem; color: var(--text) }
+.ai-tool-desc { font-size: .65rem; color: var(--dim); margin-top: .15rem }
 
 /* ── Cards grid ── */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .6rem }
@@ -817,6 +1169,11 @@ body {
     <span>&middot;</span>
     <span id="uptime">servidor: --</span>
   </div>
+  <div class="header-actions">
+    <button class="header-btn" onclick="togglePomo()">&#9202; Pomodoro</button>
+    <button class="header-btn" onclick="document.getElementById('notesSection').classList.toggle('open');document.getElementById('noteInput').focus()">&#128221; Notas</button>
+    <button class="header-btn" onclick="document.getElementById('linksSection').classList.toggle('open')">&#128218; Links</button>
+  </div>
   <div class="health-row" id="health">
     <div class="health-dot" id="h-dot"></div>
     <span id="h-text">verificando...</span>
@@ -873,6 +1230,86 @@ body {
 <div class="history-ribbon" id="histRib">
   <span class="hist-label">Runs</span>
   <span class="hist-empty" id="histNone">nenhuma execucao ainda</span>
+</div>
+
+<!-- Search bar -->
+<div class="search-wrap">
+  <span class="search-icon">&#128269;</span>
+  <input class="search-input" id="searchInput" type="text" placeholder="Buscar automacao, nota, link..." autocomplete="off">
+  <div class="search-results" id="searchResults"></div>
+</div>
+
+<!-- Pomodoro Widget -->
+<div class="pomo-widget" id="pomoWidget">
+  <div class="pomo-head">
+    <span class="pomo-title">&#9202; Pomodoro Timer</span>
+    <button class="pomo-close" onclick="togglePomo()">&times;</button>
+  </div>
+  <div class="pomo-body">
+    <div class="pomo-hourglass">
+      <svg viewBox="0 0 80 100" id="pomoHourglass">
+        <defs>
+          <clipPath id="topClip"><rect x="15" y="8" width="50" height="38" id="topSand"/></clipPath>
+          <clipPath id="botClip"><rect x="15" y="54" width="50" height="38" id="botSand"/></clipPath>
+        </defs>
+        <path d="M12,5 L68,5 L68,10 C68,10 55,40 40,50 C25,40 12,10 12,10 Z" fill="none" stroke="#f0c844" stroke-width="2"/>
+        <path d="M12,95 L68,95 L68,90 C68,90 55,60 40,50 C25,60 12,90 12,90 Z" fill="none" stroke="#f0c844" stroke-width="2"/>
+        <rect x="15" y="8" width="50" height="38" fill="rgba(240,200,68,.3)" clip-path="url(#topClip)" id="topFill"/>
+        <rect x="15" y="54" width="50" height="0" fill="rgba(240,200,68,.3)" id="botFill"/>
+        <line x1="40" y1="48" x2="40" y2="52" stroke="#f0c844" stroke-width="1.5" id="sandStream" opacity="0"/>
+      </svg>
+    </div>
+    <div class="pomo-timer">
+      <div class="pomo-time" id="pomoTime">25:00</div>
+      <div class="pomo-phase" id="pomoPhase">FOCO</div>
+      <div class="pomo-cycle-info" id="pomoCycle">Ciclo 1/4</div>
+      <div class="pomo-controls">
+        <button class="pomo-btn start" id="pomoStart" onclick="pomoAction('start')">&#9654; Iniciar</button>
+        <button class="pomo-btn pause" id="pomoPause" onclick="pomoAction('pause')" style="display:none">&#10074;&#10074; Pausar</button>
+        <button class="pomo-btn stop" id="pomoStop" onclick="pomoAction('stop')" style="display:none">&#9632; Encerrar</button>
+      </div>
+      <div class="pomo-config" id="pomoConfig">
+        <label>Foco<input type="number" id="pomoWork" value="25" min="1" max="90">min</label>
+        <label>Pausa<input type="number" id="pomoBreak" value="5" min="1" max="30">min</label>
+        <label>Ciclos<input type="number" id="pomoCycles" value="4" min="1" max="12"></label>
+        <label>Assunto<input type="text" id="pomoSubject" value="" placeholder="geral" style="width:80px"></label>
+      </div>
+    </div>
+  </div>
+  <div class="pomo-stats" id="pomoStats">
+    <div class="pomo-stat"><div class="pomo-stat-val" id="psToday">0</div><div class="pomo-stat-lbl">Hoje (min)</div></div>
+    <div class="pomo-stat"><div class="pomo-stat-val" id="psWeek">0</div><div class="pomo-stat-lbl">Semana (min)</div></div>
+    <div class="pomo-stat"><div class="pomo-stat-val" id="psMonth">0</div><div class="pomo-stat-lbl">Mes (min)</div></div>
+    <div class="pomo-stat"><div class="pomo-stat-val" id="psSessions">0</div><div class="pomo-stat-lbl">Sessoes</div></div>
+  </div>
+</div>
+
+<!-- Notes panel -->
+<div class="notes-section" id="notesSection">
+  <div class="notes-head" onclick="document.getElementById('notesSection').classList.toggle('open')">
+    <span class="notes-arrow">&#9660;</span>
+    <span class="notes-title">&#128221; Anotacoes</span>
+    <span class="folder-meta">notas, links e lembretes</span>
+  </div>
+  <div class="notes-body">
+    <div class="note-add-bar">
+      <input class="note-input" id="noteInput" type="text" placeholder="Adicionar nota, link ou lembrete..." onkeydown="if(event.key==='Enter')addNote()">
+      <button class="note-add-btn" onclick="addNote()">+ Adicionar</button>
+    </div>
+    <ul class="note-list" id="noteList"></ul>
+  </div>
+</div>
+
+<!-- Study Links panel -->
+<div class="links-section" id="linksSection">
+  <div class="links-head" onclick="document.getElementById('linksSection').classList.toggle('open')">
+    <span class="links-arrow">&#9660;</span>
+    <span class="links-title">&#128218; Links de Estudo</span>
+    <span class="folder-meta">favoritos do Edge por categoria</span>
+  </div>
+  <div class="links-body" id="linksBody">
+    <div style="color:var(--dim)">Carregando links...</div>
+  </div>
 </div>
 
 <!-- Project Graph -->
@@ -1155,6 +1592,47 @@ body {
           <div class="card-tags"><span class="tag tp">anime</span><span class="tag tv">dorama</span><span class="tag tb">series</span><span class="tag ty">rating</span></div>
           <div class="card-last" id="last-anime-tracker"></div>
           <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('anime-tracker','run')">Lista</button><button class="qbtn" onclick="event.stopPropagation();quickRun('anime-tracker','report')">Relatorio</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ferramentas de IA -->
+    <section class="cat" style="margin-top:1.2rem">
+      <div class="cat-head">
+        <span class="cat-emoji">&#129302;</span>
+        <span class="cat-name">Ferramentas de IA</span>
+        <span class="cat-desc">&mdash; acesso rapido as suas IAs</span>
+      </div>
+      <div class="ai-tools-grid">
+        <div class="ai-tool-card" onclick="launchAI('claude')">
+          <div class="ai-tool-icon">&#129302;</div>
+          <div class="ai-tool-name">Claude</div>
+          <div class="ai-tool-desc">Anthropic</div>
+        </div>
+        <div class="ai-tool-card" onclick="launchAI('windsurf')">
+          <div class="ai-tool-icon">&#127754;</div>
+          <div class="ai-tool-name">Windsurf</div>
+          <div class="ai-tool-desc">AI IDE</div>
+        </div>
+        <div class="ai-tool-card" onclick="launchAI('vscode')">
+          <div class="ai-tool-icon">&#128187;</div>
+          <div class="ai-tool-name">VS Code</div>
+          <div class="ai-tool-desc">Microsoft</div>
+        </div>
+        <div class="ai-tool-card" onclick="launchAI('notion')">
+          <div class="ai-tool-icon">&#128221;</div>
+          <div class="ai-tool-name">Notion</div>
+          <div class="ai-tool-desc">Notion AI</div>
+        </div>
+        <div class="ai-tool-card" onclick="launchAI('chatgpt')">
+          <div class="ai-tool-icon">&#128172;</div>
+          <div class="ai-tool-name">ChatGPT</div>
+          <div class="ai-tool-desc">OpenAI</div>
+        </div>
+        <div class="ai-tool-card" onclick="launchAI('gemini')">
+          <div class="ai-tool-icon">&#10024;</div>
+          <div class="ai-tool-name">Gemini</div>
+          <div class="ai-tool-desc">Google</div>
         </div>
       </div>
     </section>
@@ -1723,6 +2201,24 @@ document.addEventListener('keydown', e=>{
 });
 
 /* ── Run Category ── */
+function launchAI(tool){
+  const urls = {
+    claude: 'https://claude.ai',
+    chatgpt: 'https://chatgpt.com',
+    gemini: 'https://gemini.google.com',
+  };
+  const apps = {
+    windsurf: 'Windsurf',
+    vscode: 'Visual Studio Code',
+    notion: 'Notion',
+  };
+  if(urls[tool]){ window.open(urls[tool],'_blank'); return; }
+  fetch(API+'/api/launch?app='+encodeURIComponent(apps[tool]||tool))
+    .then(r=>r.json())
+    .then(d=>toast(d.ok?'Abrindo '+tool:'Erro ao abrir','ok'))
+    .catch(()=>toast('Servidor offline','err'));
+}
+
 async function runCategory(catId, btn){
   const orig=btn.textContent;
   btn.disabled=true;
@@ -1751,24 +2247,34 @@ async function runCategory(catId, btn){
   const ctx = canvas.getContext('2d');
   let W, H;
   const COLORS = {
-    hub:'#f0c844', folder:'#60a5fa', category:'#4ade80',
+    hub:'#f0c844', folder:'#60a5fa',
     eficiencia:'#4ade80', monitoramento:'#f472b6', seguranca:'#22d3ee',
     disco:'#ff6b6b', ram:'#a29bfe', estudo:'#fbbf24', dev:'#60a5fa', passatempos:'#fd79a8'
   };
+  const CHILDREN = {
+    eficiencia:['downloads-organizer','duplicate-cleaner','disk-space-sentinel','cache-cleaner','startup-optimizer'],
+    monitoramento:['process-sentinel','battery-monitor','wifi-monitor'],
+    seguranca:['auto-backup','run-all'],
+    disco:['large-file-hunter','windows-update-cleaner','recycle-bin-manager'],
+    ram:['ram-liberator','service-optimizer','browser-memory-guard'],
+    estudo:['pomodoro-timer','study-tracker'],
+    dev:['git-stats','project-health'],
+    passatempos:['anime-tracker'],
+  };
 
-  const nodes = [
-    {id:'painel',label:'Painel Central',type:'hub',r:22,color:COLORS.hub},
+  let nodes = [
+    {id:'painel',label:'Painel Central',type:'hub',r:22,color:COLORS.hub,fixed:true},
     {id:'my-life-automations',label:'my-life-automations',type:'folder',r:18,color:COLORS.folder},
-    {id:'eficiencia',label:'Eficiencia',type:'cat',r:14,color:COLORS.eficiencia},
-    {id:'monitoramento',label:'Monitoramento',type:'cat',r:14,color:COLORS.monitoramento},
-    {id:'seguranca',label:'Seguranca',type:'cat',r:12,color:COLORS.seguranca},
-    {id:'disco',label:'Limpeza Disco',type:'cat',r:14,color:COLORS.disco},
-    {id:'ram',label:'Limpeza RAM',type:'cat',r:14,color:COLORS.ram},
-    {id:'estudo',label:'Estudo',type:'cat',r:13,color:COLORS.estudo},
-    {id:'dev',label:'Dev',type:'cat',r:12,color:COLORS.dev},
-    {id:'passatempos',label:'Passatempos',type:'cat',r:13,color:COLORS.passatempos},
+    {id:'eficiencia',label:'Eficiencia',type:'cat',r:14,color:COLORS.eficiencia,expandable:true},
+    {id:'monitoramento',label:'Monitoramento',type:'cat',r:14,color:COLORS.monitoramento,expandable:true},
+    {id:'seguranca',label:'Seguranca',type:'cat',r:12,color:COLORS.seguranca,expandable:true},
+    {id:'disco',label:'Limpeza Disco',type:'cat',r:14,color:COLORS.disco,expandable:true},
+    {id:'ram',label:'Limpeza RAM',type:'cat',r:14,color:COLORS.ram,expandable:true},
+    {id:'estudo',label:'Estudo',type:'cat',r:13,color:COLORS.estudo,expandable:true},
+    {id:'dev',label:'Dev',type:'cat',r:12,color:COLORS.dev,expandable:true},
+    {id:'passatempos',label:'Passatempos',type:'cat',r:13,color:COLORS.passatempos,expandable:true},
   ];
-  const edges = [
+  let edges = [
     ['painel','my-life-automations'],
     ['my-life-automations','eficiencia'],
     ['my-life-automations','monitoramento'],
@@ -1779,8 +2285,75 @@ async function runCategory(catId, btn){
     ['my-life-automations','dev'],
     ['my-life-automations','passatempos'],
   ];
-  const byId = {};
-  nodes.forEach(n => { byId[n.id]=n; n.vx=0; n.vy=0 });
+  let byId = {};
+  let expanded = {};
+  let hovered = null;
+
+  function rebuildIndex(){
+    byId = {};
+    nodes.forEach(n => { byId[n.id]=n; if(!n.vx){n.vx=0;n.vy=0;} });
+  }
+  rebuildIndex();
+
+  function toggleExpand(nodeId){
+    if(!CHILDREN[nodeId]) return;
+    if(expanded[nodeId]){
+      delete expanded[nodeId];
+      nodes = nodes.filter(n => !n.parentCat || n.parentCat!==nodeId);
+      edges = edges.filter(([a,b]) => {
+        const na=byId[a], nb=byId[b];
+        return (!na||!na.parentCat||na.parentCat!==nodeId) && (!nb||!nb.parentCat||nb.parentCat!==nodeId);
+      });
+    } else {
+      expanded[nodeId] = true;
+      const parent = byId[nodeId];
+      CHILDREN[nodeId].forEach((childId,i) => {
+        const angle = (i/(CHILDREN[nodeId].length))*Math.PI*2 - Math.PI/2;
+        const m = META[childId];
+        nodes.push({
+          id:childId, label: m?m.title.split(' ')[0]:childId,
+          type:'leaf', r:8, color:parent.color,
+          parentCat:nodeId,
+          x: parent.x + Math.cos(angle)*70,
+          y: parent.y + Math.sin(angle)*70,
+          vx:0, vy:0,
+        });
+        edges.push([nodeId, childId]);
+      });
+    }
+    rebuildIndex();
+  }
+
+  canvas.addEventListener('click', function(e){
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX-rect.left)*(canvas.width/devicePixelRatio/rect.width);
+    const my = (e.clientY-rect.top)*(canvas.height/devicePixelRatio/rect.height);
+    for(const n of nodes){
+      const dx=mx-n.x, dy=my-n.y;
+      const hitR = n.r+10;
+      if(dx*dx+dy*dy < hitR*hitR){
+        if(n.expandable) toggleExpand(n.id);
+        else if(n.type==='leaf' && META[n.id]) openModal(n.id);
+        return;
+      }
+    }
+  });
+
+  canvas.addEventListener('mousemove', function(e){
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX-rect.left)*(canvas.width/devicePixelRatio/rect.width);
+    const my = (e.clientY-rect.top)*(canvas.height/devicePixelRatio/rect.height);
+    hovered = null;
+    for(const n of nodes){
+      const dx=mx-n.x, dy=my-n.y;
+      if(dx*dx+dy*dy < (n.r+4)*(n.r+4)){
+        hovered = n;
+        canvas.style.cursor = (n.expandable||n.type==='leaf')?'pointer':'grab';
+        return;
+      }
+    }
+    canvas.style.cursor = 'grab';
+  });
 
   function resize(){
     const rect = canvas.parentElement.getBoundingClientRect();
@@ -1793,11 +2366,13 @@ async function runCategory(catId, btn){
     nodes.forEach(n => {
       if(!n.x) { n.x = W/2 + (Math.random()-.5)*200; n.y = H/2 + (Math.random()-.5)*150; }
     });
+    if(byId['painel']){ byId['painel'].x=W/2; byId['painel'].y=H/2; }
   }
 
   function simulate(){
     const k = .01, rep = 3000, damp = .92;
-    nodes.forEach(a => {
+    const active = nodes.filter(n=>!n.fixed);
+    active.forEach(a => {
       nodes.forEach(b => {
         if(a===b) return;
         let dx=b.x-a.x, dy=b.y-a.y;
@@ -1806,17 +2381,19 @@ async function runCategory(catId, btn){
         a.vx+=f*dx/d; a.vy+=f*dy/d;
       });
     });
+    const targetDist = n => n.type==='leaf'?60:120;
     edges.forEach(([a,b])=>{
       const na=byId[a], nb=byId[b];
+      if(!na||!nb) return;
       let dx=nb.x-na.x, dy=nb.y-na.y;
       let d=Math.sqrt(dx*dx+dy*dy)||1;
-      let f=k*(d-120);
-      na.vx+=f*dx/d; na.vy+=f*dy/d;
-      nb.vx-=f*dx/d; nb.vy-=f*dy/d;
+      let f=k*(d-targetDist(nb));
+      if(!na.fixed){ na.vx+=f*dx/d; na.vy+=f*dy/d; }
+      if(!nb.fixed){ nb.vx-=f*dx/d; nb.vy-=f*dy/d; }
     });
-    nodes.forEach(n => {
+    active.forEach(n => {
       let cx=W/2-n.x, cy=H/2-n.y;
-      n.vx+=cx*.002; n.vy+=cy*.002;
+      n.vx+=cx*.001; n.vy+=cy*.001;
       n.vx*=damp; n.vy*=damp;
       n.x+=n.vx; n.y+=n.vy;
       n.x=Math.max(n.r,Math.min(W-n.r,n.x));
@@ -1829,36 +2406,50 @@ async function runCategory(catId, btn){
     const t = Date.now()/1000;
     edges.forEach(([a,b])=>{
       const na=byId[a], nb=byId[b];
+      if(!na||!nb) return;
       ctx.beginPath();
       ctx.moveTo(na.x,na.y); ctx.lineTo(nb.x,nb.y);
-      ctx.strokeStyle='rgba(240,200,68,.2)';
-      ctx.lineWidth=1.5;
+      ctx.strokeStyle = nb.type==='leaf'?'rgba(255,255,255,.12)':'rgba(240,200,68,.2)';
+      ctx.lineWidth = nb.type==='leaf'?1:1.5;
       ctx.stroke();
-      const mx=(na.x+nb.x)/2, my=(na.y+nb.y)/2;
-      const pulse = .4+.6*(.5+.5*Math.sin(t*2+na.x*.01));
-      ctx.beginPath(); ctx.arc(mx,my,2,0,6.28);
-      ctx.fillStyle=`rgba(240,200,68,${pulse})`;
-      ctx.fill();
+      if(nb.type!=='leaf'){
+        const mx=(na.x+nb.x)/2, my=(na.y+nb.y)/2;
+        const pulse = .4+.6*(.5+.5*Math.sin(t*2+na.x*.01));
+        ctx.beginPath(); ctx.arc(mx,my,2,0,6.28);
+        ctx.fillStyle=`rgba(240,200,68,${pulse})`;
+        ctx.fill();
+      }
     });
     nodes.forEach(n => {
+      const isHov = hovered===n;
       const glow = .4+.6*(.5+.5*Math.sin(t*1.5+n.x*.02));
-      ctx.beginPath(); ctx.arc(n.x,n.y,n.r+4,0,6.28);
-      ctx.fillStyle=n.color.replace(')',`,${glow*.15})`).replace('rgb','rgba');
+      ctx.beginPath(); ctx.arc(n.x,n.y,n.r+(isHov?6:4),0,6.28);
+      ctx.fillStyle=`rgba(${hexToRgb(n.color)},${isHov?.25:glow*.15})`;
       ctx.fill();
       ctx.beginPath(); ctx.arc(n.x,n.y,n.r,0,6.28);
-      ctx.fillStyle=n.color.replace(')',',0.85)').replace('rgb','rgba');
-      if(!n.color.startsWith('rgba')) ctx.fillStyle=n.color;
+      ctx.fillStyle=n.color;
       ctx.fill();
-      ctx.strokeStyle='rgba(255,255,255,.2)';
-      ctx.lineWidth=1;
+      ctx.strokeStyle=isHov?'rgba(255,255,255,.5)':'rgba(255,255,255,.2)';
+      ctx.lineWidth=isHov?2:1;
       ctx.stroke();
+      if(n.expandable){
+        ctx.fillStyle='#fff';
+        ctx.font='bold 10px sans-serif';
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText(expanded[n.id]?'-':'+', n.x, n.y);
+      }
       ctx.fillStyle='#fff';
-      ctx.font = (n.type==='hub'?'bold 9px':'8px')+' "Press Start 2P", monospace';
-      ctx.textAlign='center';
-      ctx.fillText(n.label, n.x, n.y+n.r+14);
+      ctx.font = (n.type==='hub'?'bold 9px':n.type==='leaf'?'7px':'8px')+' "Press Start 2P", monospace';
+      ctx.textAlign='center'; ctx.textBaseline='top';
+      ctx.fillText(n.label, n.x, n.y+n.r+(n.type==='leaf'?8:14));
     });
     simulate();
     requestAnimationFrame(draw);
+  }
+
+  function hexToRgb(hex){
+    const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+    return r+','+g+','+b;
   }
 
   addEventListener('resize', resize);
@@ -1880,7 +2471,294 @@ async function runCategory(catId, btn){
   document.head.appendChild(style);
 })();
 
+/* ── Search ── */
+(function initSearch(){
+  const input = document.getElementById('searchInput');
+  const results = document.getElementById('searchResults');
+  if(!input) return;
+  const items = [];
+  for(const [k,v] of Object.entries(META)){
+    items.push({type:'auto',id:k,icon:v.icon,title:v.title,cat:''});
+  }
+  input.addEventListener('input', function(){
+    const q = this.value.toLowerCase().trim();
+    if(!q){ results.classList.remove('show'); return; }
+    results.innerHTML = '';
+    const matched = items.filter(i => i.title.toLowerCase().includes(q) || i.id.includes(q));
+    // also search notes
+    const noteList = window._notes||[];
+    noteList.forEach((n,idx) => {
+      if(n.text.toLowerCase().includes(q)){
+        matched.push({type:'note',id:idx,icon:'📝',title:n.text.substring(0,60),cat:'Nota'});
+      }
+    });
+    if(!matched.length){ results.classList.remove('show'); return; }
+    matched.slice(0,10).forEach(m => {
+      const div = document.createElement('div');
+      div.className = 'search-item';
+      div.innerHTML = `<span class="search-item-icon">${m.icon}</span><div><div class="search-item-title">${m.title}</div><div class="search-item-cat">${m.cat||m.type}</div></div>`;
+      div.onclick = () => {
+        if(m.type==='auto') openModal(m.id);
+        results.classList.remove('show');
+        input.value = '';
+      };
+      results.appendChild(div);
+    });
+    results.classList.add('show');
+  });
+  document.addEventListener('click', e => {
+    if(!e.target.closest('.search-wrap')) results.classList.remove('show');
+  });
+  document.addEventListener('keydown', e => {
+    if(e.key==='/' && !e.ctrlKey && !e.metaKey && document.activeElement.tagName!=='INPUT' && document.activeElement.tagName!=='TEXTAREA'){
+      e.preventDefault();
+      input.focus();
+    }
+  });
+})();
+
+/* ── Pomodoro Timer ── */
+const POMO = {
+  running: false, paused: false, phase: 'focus',
+  timeLeft: 25*60, cycle: 1, totalCycles: 4,
+  workMin: 25, breakMin: 5, subject: '',
+  interval: null, sessions: [], totalMin: 0,
+};
+
+function togglePomo(){
+  const w = document.getElementById('pomoWidget');
+  w.classList.toggle('active');
+  if(w.classList.contains('active')) loadPomoStats();
+}
+
+function pomoAction(act){
+  if(act==='start'){
+    if(!POMO.running){
+      POMO.workMin = parseInt(document.getElementById('pomoWork').value)||25;
+      POMO.breakMin = parseInt(document.getElementById('pomoBreak').value)||5;
+      POMO.totalCycles = parseInt(document.getElementById('pomoCycles').value)||4;
+      POMO.subject = document.getElementById('pomoSubject').value||'geral';
+      POMO.phase = 'focus';
+      POMO.cycle = 1;
+      POMO.timeLeft = POMO.workMin*60;
+      POMO.running = true;
+      POMO.paused = false;
+    } else if(POMO.paused){
+      POMO.paused = false;
+    }
+    document.getElementById('pomoStart').style.display='none';
+    document.getElementById('pomoPause').style.display='';
+    document.getElementById('pomoStop').style.display='';
+    document.getElementById('pomoConfig').style.display='none';
+    if(!POMO.interval) POMO.interval = setInterval(pomoTick, 1000);
+  } else if(act==='pause'){
+    POMO.paused = true;
+    document.getElementById('pomoPause').style.display='none';
+    document.getElementById('pomoStart').style.display='';
+    document.getElementById('pomoStart').textContent='▶ Retomar';
+  } else if(act==='stop'){
+    pomoEnd(true);
+  }
+  updatePomoDisplay();
+}
+
+function pomoTick(){
+  if(POMO.paused) return;
+  POMO.timeLeft--;
+  if(POMO.timeLeft<=0){
+    if(POMO.phase==='focus'){
+      const mins = POMO.workMin;
+      POMO.sessions.push({date:new Date().toISOString(),subject:POMO.subject,minutes:mins});
+      POMO.totalMin += mins;
+      toast('Foco concluido! Hora da pausa.','ok');
+      if(POMO.cycle >= POMO.totalCycles){
+        pomoEnd(false);
+        return;
+      }
+      POMO.phase = 'break';
+      POMO.timeLeft = POMO.breakMin*60;
+    } else {
+      POMO.phase = 'focus';
+      POMO.cycle++;
+      POMO.timeLeft = POMO.workMin*60;
+      toast('Pausa acabou! De volta ao foco.','ok');
+    }
+  }
+  updatePomoDisplay();
+  updateHourglass();
+}
+
+function pomoEnd(manual){
+  clearInterval(POMO.interval);
+  POMO.interval = null;
+  POMO.running = false;
+  POMO.paused = false;
+  if(manual && POMO.phase==='focus'){
+    const elapsed = POMO.workMin*60 - POMO.timeLeft;
+    if(elapsed > 60){
+      const mins = Math.round(elapsed/60);
+      POMO.sessions.push({date:new Date().toISOString(),subject:POMO.subject,minutes:mins});
+      POMO.totalMin += mins;
+    }
+  }
+  savePomoStats();
+  document.getElementById('pomoStart').style.display='';
+  document.getElementById('pomoStart').textContent='▶ Iniciar';
+  document.getElementById('pomoPause').style.display='none';
+  document.getElementById('pomoStop').style.display='none';
+  document.getElementById('pomoConfig').style.display='';
+  POMO.phase = 'focus';
+  POMO.timeLeft = (parseInt(document.getElementById('pomoWork').value)||25)*60;
+  POMO.cycle = 1;
+  updatePomoDisplay();
+  toast(manual?'Pomodoro encerrado':'Todos os ciclos concluidos!', manual?'err':'ok');
+}
+
+function updatePomoDisplay(){
+  const m = Math.floor(POMO.timeLeft/60);
+  const s = POMO.timeLeft%60;
+  document.getElementById('pomoTime').textContent = String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  document.getElementById('pomoPhase').textContent = POMO.phase==='focus'?'FOCO':'PAUSA';
+  document.getElementById('pomoPhase').style.color = POMO.phase==='focus'?'var(--cyan)':'var(--green)';
+  document.getElementById('pomoCycle').textContent = 'Ciclo '+POMO.cycle+'/'+POMO.totalCycles;
+}
+
+function updateHourglass(){
+  const total = (POMO.phase==='focus'?POMO.workMin:POMO.breakMin)*60;
+  const pct = 1 - POMO.timeLeft/total;
+  const topH = Math.max(0, 38*(1-pct));
+  const botH = Math.min(38, 38*pct);
+  const topEl = document.getElementById('topFill');
+  const botEl = document.getElementById('botFill');
+  const stream = document.getElementById('sandStream');
+  if(topEl){ topEl.setAttribute('height', topH); topEl.setAttribute('y', 8+(38-topH)); }
+  if(botEl){ botEl.setAttribute('height', botH); botEl.setAttribute('y', 92-botH); }
+  if(stream) stream.setAttribute('opacity', POMO.running&&!POMO.paused?'1':'0');
+}
+
+async function loadPomoStats(){
+  try {
+    const r = await fetch(API+'/api/pomodoro-state');
+    const d = await r.json();
+    POMO.sessions = d.sessions||[];
+    POMO.totalMin = d.total_minutes||0;
+    renderPomoStats();
+  } catch(e){}
+}
+
+function renderPomoStats(){
+  const now = new Date();
+  const today = now.toISOString().slice(0,10);
+  const weekAgo = new Date(now-7*864e5).toISOString();
+  const monthAgo = new Date(now-30*864e5).toISOString();
+  let dT=0,dW=0,dM=0;
+  POMO.sessions.forEach(s => {
+    if(s.date.startsWith(today)) dT+=s.minutes;
+    if(s.date>=weekAgo) dW+=s.minutes;
+    if(s.date>=monthAgo) dM+=s.minutes;
+  });
+  document.getElementById('psToday').textContent = dT;
+  document.getElementById('psWeek').textContent = dW;
+  document.getElementById('psMonth').textContent = dM;
+  document.getElementById('psSessions').textContent = POMO.sessions.length;
+}
+
+async function savePomoStats(){
+  renderPomoStats();
+  try {
+    await fetch(API+'/api/pomodoro-state', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({sessions:POMO.sessions.slice(-500),total_minutes:POMO.totalMin}),
+    });
+  } catch(e){}
+}
+
+/* ── Notes ── */
+window._notes = [];
+
+async function loadNotes(){
+  try {
+    const r = await fetch(API+'/api/notes');
+    window._notes = await r.json();
+    renderNotes();
+  } catch(e){}
+}
+
+function renderNotes(){
+  const list = document.getElementById('noteList');
+  list.innerHTML = '';
+  window._notes.forEach((n,i) => {
+    const li = document.createElement('li');
+    li.className = 'note-item';
+    let txt = n.text.replace(/</g,'&lt;');
+    txt = txt.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+    li.innerHTML = `<span class="note-time">${n.time||''}</span><span class="note-text">${txt}</span><button class="note-del" onclick="deleteNote(${i})">&times;</button>`;
+    list.appendChild(li);
+  });
+}
+
+async function addNote(){
+  const input = document.getElementById('noteInput');
+  const text = input.value.trim();
+  if(!text) return;
+  const now = new Date();
+  window._notes.unshift({text, time: now.toLocaleDateString('pt-BR')+' '+now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})});
+  input.value = '';
+  renderNotes();
+  try {
+    await fetch(API+'/api/notes', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(window._notes),
+    });
+  } catch(e){}
+}
+
+async function deleteNote(i){
+  window._notes.splice(i,1);
+  renderNotes();
+  try {
+    await fetch(API+'/api/notes', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(window._notes),
+    });
+  } catch(e){}
+}
+
+/* ── Study Links ── */
+async function loadStudyLinks(){
+  try {
+    const r = await fetch(API+'/api/study-links');
+    const data = await r.json();
+    const body = document.getElementById('linksBody');
+    body.innerHTML = '';
+    for(const [cat,links] of Object.entries(data)){
+      const h = document.createElement('div');
+      h.className = 'links-cat-title';
+      h.textContent = cat;
+      body.appendChild(h);
+      links.forEach(l => {
+        const a = document.createElement('a');
+        a.className = 'link-item';
+        a.href = l.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = l.name;
+        a.title = l.url;
+        body.appendChild(a);
+      });
+    }
+  } catch(e){
+    document.getElementById('linksBody').innerHTML = '<div style="color:var(--dim)">Servidor offline</div>';
+  }
+}
+
 /* ── Init ── */
+loadNotes();
+loadStudyLinks();
+loadPomoStats();
 startPolling();
 </script>
 </body>

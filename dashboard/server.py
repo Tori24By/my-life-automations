@@ -55,6 +55,9 @@ CATEGORIES = {
 }
 
 LIBRARY_PATH = Path(__file__).resolve().parent.parent.parent / "automation-library"
+NOTES_FILE = ROOT / "dashboard" / "notes.json"
+STUDY_LINKS_FILE = ROOT / "study-tracker" / "study_links.json"
+POMODORO_STATE_FILE = ROOT / "dashboard" / "pomodoro_state.json"
 
 AUTOMATIONS = {
     "downloads-organizer": {
@@ -310,6 +313,10 @@ class DashboardHandler(http.server.SimpleHTTPRequestHandler):
             "/api/uptime": lambda _: self._handle_uptime(),
             "/api/report": self._handle_report,
             "/api/catalog": lambda _: self._handle_catalog(),
+            "/api/notes": lambda _: self._handle_notes_get(),
+            "/api/study-links": lambda _: self._handle_study_links(),
+            "/api/pomodoro-state": lambda _: self._handle_pomodoro_get(),
+            "/api/launch": self._handle_launch,
         }
         handler = routes.get(parsed.path)
         if handler:
@@ -458,6 +465,68 @@ class DashboardHandler(http.server.SimpleHTTPRequestHandler):
             self._json_response(200, data)
         else:
             self._json_response(404, {"error": "Catalogo nao encontrado"})
+
+    def do_POST(self):
+        parsed = urlparse(self.path)
+        length = int(self.headers.get("Content-Length", 0))
+        body = self.rfile.read(length) if length else b"{}"
+        try:
+            data = json.loads(body) if body else {}
+        except json.JSONDecodeError:
+            data = {}
+        post_routes = {
+            "/api/notes": self._handle_notes_save,
+            "/api/pomodoro-state": self._handle_pomodoro_save,
+        }
+        handler = post_routes.get(parsed.path)
+        if handler:
+            try:
+                handler(data)
+            except Exception as e:
+                self._json_response(500, {"error": str(e)})
+        else:
+            self._json_response(404, {"error": "Not found"})
+
+    def _handle_notes_get(self):
+        if NOTES_FILE.exists():
+            data = json.loads(NOTES_FILE.read_text(encoding="utf-8"))
+        else:
+            data = []
+        self._json_response(200, data)
+
+    def _handle_notes_save(self, data):
+        NOTES_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        self._json_response(200, {"ok": True})
+
+    def _handle_study_links(self):
+        if STUDY_LINKS_FILE.exists():
+            data = json.loads(STUDY_LINKS_FILE.read_text(encoding="utf-8"))
+        else:
+            data = {}
+        self._json_response(200, data)
+
+    def _handle_pomodoro_get(self):
+        if POMODORO_STATE_FILE.exists():
+            data = json.loads(POMODORO_STATE_FILE.read_text(encoding="utf-8"))
+        else:
+            data = {"sessions": [], "total_minutes": 0}
+        self._json_response(200, data)
+
+    def _handle_pomodoro_save(self, data):
+        POMODORO_STATE_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        self._json_response(200, {"ok": True})
+
+    def _handle_launch(self, parsed):
+        params = parse_qs(parsed.query)
+        app = params.get("app", [None])[0]
+        if not app:
+            self._json_response(400, {"error": "Missing app parameter"})
+            return
+        try:
+            os.startfile(app)
+            self._json_response(200, {"ok": True, "app": app})
+        except OSError:
+            self._json_response(404, {"error": f"Could not launch: {app}"})
 
     def _handle_uptime(self):
         elapsed = int(time.time() - SERVER_START_TIME)
