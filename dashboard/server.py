@@ -1,102 +1,171 @@
 """Local server for the Painel Central dashboard.
 
-Serves the dashboard HTML and provides API endpoints to run automations.
+Serves the dashboard HTML and provides API endpoints to run automations,
+fetch system stats, and track execution history.
 """
 
+import csv
 import http.server
 import json
 import os
+import shutil
 import subprocess
 import sys
 import threading
+import time
 import webbrowser
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 
 ROOT = Path(__file__).resolve().parent.parent
 PYTHON = sys.executable
+HISTORY_FILE = ROOT / "dashboard" / "run_history.json"
 
 AUTOMATIONS = {
     "downloads-organizer": {
         "script": "downloads-organizer/organizer.py",
         "args_presets": {
-            "run": [],
-            "dry-run": ["--dry-run"],
-            "watch": ["--watch"],
-            "undo": ["--undo"],
+            "run": [], "dry-run": ["--dry-run"],
+            "watch": ["--watch"], "undo": ["--undo"],
         },
     },
     "duplicate-cleaner": {
         "script": "duplicate-cleaner/cleaner.py",
         "args_presets": {
-            "run": [],
-            "dry-run": ["--dry-run"],
-            "report": ["--report"],
-            "purge": ["--purge"],
+            "run": [], "dry-run": ["--dry-run"],
+            "report": ["--report"], "purge": ["--purge"],
         },
     },
     "disk-space-sentinel": {
         "script": "disk-space-sentinel/sentinel.py",
         "args_presets": {
-            "run": [],
-            "dry-run": ["--dry-run"],
-            "history": ["--history"],
+            "run": [], "dry-run": ["--dry-run"], "history": ["--history"],
         },
     },
     "cache-cleaner": {
         "script": "cache-cleaner/cleaner_cache.py",
         "args_presets": {
-            "scan": ["--scan"],
-            "run": [],
-            "dry-run": ["--dry-run"],
+            "scan": ["--scan"], "run": [], "dry-run": ["--dry-run"],
         },
     },
     "startup-optimizer": {
         "script": "startup-optimizer/startup_optimizer.py",
-        "args_presets": {
-            "run": [],
-            "report": ["--report"],
-        },
+        "args_presets": {"run": [], "report": ["--report"]},
     },
     "process-sentinel": {
         "script": "process-sentinel/process_sentinel.py",
-        "args_presets": {
-            "run": [],
-            "report": ["--report"],
-        },
+        "args_presets": {"run": [], "report": ["--report"]},
     },
     "battery-monitor": {
         "script": "battery-monitor/battery_monitor.py",
         "args_presets": {
-            "run": [],
-            "report": ["--report"],
-            "history": ["--history"],
+            "run": [], "report": ["--report"], "history": ["--history"],
         },
     },
     "auto-backup": {
         "script": "auto-backup/auto_backup.py",
         "args_presets": {
-            "run": [],
-            "dry-run": ["--dry-run"],
-            "report": ["--report"],
+            "run": [], "dry-run": ["--dry-run"], "report": ["--report"],
         },
     },
     "wifi-monitor": {
         "script": "wifi-monitor/wifi_monitor.py",
         "args_presets": {
-            "run": [],
-            "report": ["--report"],
-            "history": ["--history"],
+            "run": [], "report": ["--report"], "history": ["--history"],
         },
     },
     "run-all": {
         "script": "run_all.py",
-        "args_presets": {
-            "run": [],
-            "dry-run": ["--dry-run"],
-        },
+        "args_presets": {"run": [], "dry-run": ["--dry-run"]},
     },
 }
+
+
+def _load_history():
+    if HISTORY_FILE.exists():
+        try:
+            return json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            pass
+    return []
+
+
+def _save_history(history):
+    HISTORY_FILE.write_text(
+        json.dumps(history[-100:], ensure_ascii=False, indent=1),
+        encoding="utf-8",
+    )
+
+
+def _get_system_stats():
+    stats = {}
+
+    # Disk
+    try:
+        usage = shutil.disk_usage("C:\\")
+        stats["disk"] = {
+            "total_gb": round(usage.total / (1024**3), 1),
+            "used_gb": round(usage.used / (1024**3), 1),
+            "free_gb": round(usage.free / (1024**3), 1),
+            "percent": round(usage.used / usage.total * 100, 1),
+        }
+    except Exception:
+        stats["disk"] = None
+
+    # CPU & RAM via psutil
+    try:
+        import psutil
+        stats["cpu"] = {"percent": psutil.cpu_percent(interval=0.5)}
+        mem = psutil.virtual_memory()
+        stats["ram"] = {
+            "total_gb": round(mem.total / (1024**3), 1),
+            "used_gb": round(mem.used / (1024**3), 1),
+            "percent": mem.percent,
+        }
+    except ImportError:
+        stats["cpu"] = None
+        stats["ram"] = None
+
+    # Battery via psutil
+    try:
+        import psutil
+        bat = psutil.sensors_battery()
+        if bat:
+            stats["battery"] = {
+                "percent": round(bat.percent, 1),
+                "plugged": bat.power_plugged,
+                "secs_left": bat.secsleft if bat.secsleft > 0 else None,
+            }
+        else:
+            stats["battery"] = None
+    except (ImportError, AttributeError):
+        stats["battery"] = None
+
+    # Downloads folder file count
+    try:
+        dl = Path.home() / "Downloads"
+        files = [f for f in dl.iterdir() if f.is_file()]
+        stats["downloads"] = {"file_count": len(files)}
+    except Exception:
+        stats["downloads"] = {"file_count": 0}
+
+    # Disk history trend
+    try:
+        hist_csv = ROOT / "disk-space-sentinel" / "disk_history.csv"
+        if hist_csv.exists():
+            rows = []
+            with open(hist_csv, encoding="utf-8") as f:
+                reader = csv.DictReader(f)
+                for row in reader:
+                    rows.append(row)
+            stats["disk_trend"] = rows[-10:]
+        else:
+            stats["disk_trend"] = []
+    except Exception:
+        stats["disk_trend"] = []
+
+    return stats
 
 
 class DashboardHandler(http.server.SimpleHTTPRequestHandler):
@@ -105,11 +174,18 @@ class DashboardHandler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         parsed = urlparse(self.path)
-
-        if parsed.path == "/api/run":
-            self._handle_run(parsed)
-        elif parsed.path == "/api/list":
-            self._handle_list()
+        routes = {
+            "/api/run": self._handle_run,
+            "/api/list": lambda _: self._handle_list(),
+            "/api/stats": lambda _: self._handle_stats(),
+            "/api/history": lambda _: self._handle_history(),
+        }
+        handler = routes.get(parsed.path)
+        if handler:
+            try:
+                handler(parsed)
+            except Exception as e:
+                self._json_response(500, {"error": str(e)})
         else:
             super().do_GET()
 
@@ -132,20 +208,29 @@ class DashboardHandler(http.server.SimpleHTTPRequestHandler):
         args = auto["args_presets"].get(preset, [])
         cmd = [PYTHON, str(script)] + args
 
+        start_time = time.time()
         try:
             result = subprocess.run(
-                cmd,
-                capture_output=True,
-                text=True,
-                timeout=120,
-                cwd=str(ROOT),
+                cmd, capture_output=True, text=True,
+                timeout=120, cwd=str(ROOT),
             )
-            self._json_response(200, {
+            elapsed = round(time.time() - start_time, 2)
+
+            entry = {
                 "name": name,
                 "preset": preset,
                 "returncode": result.returncode,
-                "stdout": result.stdout[-3000:] if len(result.stdout) > 3000 else result.stdout,
-                "stderr": result.stderr[-1000:] if len(result.stderr) > 1000 else result.stderr,
+                "timestamp": datetime.now().isoformat(timespec="seconds"),
+                "elapsed_s": elapsed,
+            }
+            history = _load_history()
+            history.append(entry)
+            _save_history(history)
+
+            self._json_response(200, {
+                **entry,
+                "stdout": result.stdout[-4000:] if len(result.stdout) > 4000 else result.stdout,
+                "stderr": result.stderr[-1500:] if len(result.stderr) > 1500 else result.stderr,
             })
         except subprocess.TimeoutExpired:
             self._json_response(504, {"error": "Timeout: automation took longer than 120s"})
@@ -161,6 +246,12 @@ class DashboardHandler(http.server.SimpleHTTPRequestHandler):
             }
         self._json_response(200, data)
 
+    def _handle_stats(self):
+        self._json_response(200, _get_system_stats())
+
+    def _handle_history(self):
+        self._json_response(200, _load_history())
+
     def _json_response(self, code, data):
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
@@ -170,7 +261,7 @@ class DashboardHandler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def log_message(self, format, *args):
+    def log_message(self, fmt, *args):
         pass
 
 
@@ -179,12 +270,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--port", type=int, default=7777)
-    args = parser.parse_args()
+    cli = parser.parse_args()
 
-    server = http.server.HTTPServer(("127.0.0.1", args.port), DashboardHandler)
-    url = f"http://127.0.0.1:{args.port}"
+    server = http.server.HTTPServer(("127.0.0.1", cli.port), DashboardHandler)
+    url = f"http://127.0.0.1:{cli.port}"
     print(f"Painel Central rodando em {url}")
-    if not args.no_browser:
+    if not cli.no_browser:
         threading.Timer(0.5, lambda: webbrowser.open(url)).start()
     try:
         server.serve_forever()
