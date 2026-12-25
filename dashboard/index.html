@@ -4,530 +4,1088 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Painel Central</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='28' font-size='28'>🎮</text></svg>">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
-*{margin:0;padding:0;box-sizing:border-box}
-:root{
-  --bg:#1a1a2e;--bg2:#16213e;--bg3:#0f3460;
-  --gold:#e2b53e;--green:#4ade80;--pink:#f472b6;
-  --blue:#60a5fa;--purple:#c084fc;--orange:#fb923c;
-  --red:#f87171;--cyan:#22d3ee;
-  --text:#e8d5b7;--dim:#9ca3af;--border:#e2b53e;
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box }
+
+:root {
+  --bg: #0f0e1a;
+  --bg2: #161529;
+  --bg3: #1e1d36;
+  --surface: #232244;
+  --gold: #f0c844;
+  --gold-dim: rgba(240,200,68,.15);
+  --green: #4ade80;
+  --pink: #f472b6;
+  --blue: #60a5fa;
+  --purple: #c084fc;
+  --orange: #fb923c;
+  --red: #ef4444;
+  --cyan: #22d3ee;
+  --text: #e8dcc8;
+  --dim: #8b8a9e;
+  --border: rgba(240,200,68,.35);
+  --border-h: rgba(240,200,68,.6);
+  --shadow: rgba(0,0,0,.4);
+  --radius: 6px;
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-mono: 'VT323', monospace;
 }
-body{background:var(--bg);color:var(--text);font-family:'VT323',monospace;min-height:100vh;overflow-x:hidden}
-body::before{content:'';position:fixed;inset:0;background:radial-gradient(1px 1px at 10% 20%,rgba(255,255,255,.4) 1px,transparent 1px),radial-gradient(1px 1px at 50% 10%,rgba(255,255,255,.5) 1px,transparent 1px),radial-gradient(1px 1px at 70% 80%,rgba(255,255,255,.3) 1px,transparent 1px),radial-gradient(1px 1px at 90% 40%,rgba(255,255,255,.4) 1px,transparent 1px);pointer-events:none;z-index:0;animation:twinkle 4s ease-in-out infinite alternate}
-@keyframes twinkle{0%{opacity:.6}100%{opacity:1}}
 
-.header{text-align:center;padding:1.5rem 1rem .5rem;position:relative;z-index:1}
-.header h1{font-family:'Press Start 2P',monospace;font-size:1.4rem;color:var(--gold);text-shadow:3px 3px 0 rgba(0,0,0,.5)}
-.main{max-width:1200px;margin:1rem auto;padding:0 1.5rem;position:relative;z-index:1}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
 
-/* Stats Bar */
-.stats-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem;margin-bottom:1.5rem}
-.stat-card{background:var(--bg2);border:2px solid var(--border);padding:.75rem;position:relative;overflow:hidden;box-shadow:3px 3px 0 rgba(0,0,0,.3)}
-.stat-card::after{content:'';position:absolute;bottom:0;left:0;height:3px;background:var(--gold);transition:width .8s ease}
-.stat-label{font-family:'Press Start 2P',monospace;font-size:.45rem;color:var(--dim);margin-bottom:.4rem;text-transform:uppercase}
-.stat-value{font-size:2rem;font-weight:bold;color:var(--text);line-height:1}
-.stat-sub{font-size:.9rem;color:var(--dim);margin-top:.2rem}
-.stat-ring{position:absolute;top:.5rem;right:.5rem;width:40px;height:40px}
-.stat-ring svg{transform:rotate(-90deg)}
-.stat-ring circle{fill:none;stroke-width:3;stroke-linecap:round}
-.stat-ring .ring-bg{stroke:rgba(255,255,255,.08)}
-.stat-ring .ring-fill{transition:stroke-dashoffset 1s ease}
+/* ── Animated starfield canvas ── */
+#stars { position: fixed; inset: 0; z-index: 0; pointer-events: none }
 
-/* Trend mini chart */
-.trend-chart{display:flex;align-items:flex-end;gap:2px;height:30px;margin-top:.4rem}
-.trend-bar{flex:1;background:var(--gold);min-width:4px;border-radius:1px 1px 0 0;transition:height .5s ease;opacity:.7}
-.trend-bar:hover{opacity:1}
+/* ── Layout ── */
+.wrap { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 1.25rem 2rem }
 
-/* History bar */
-.history-bar{display:flex;gap:3px;margin-bottom:1.5rem;padding:.75rem;background:var(--bg2);border:2px solid var(--border);box-shadow:3px 3px 0 rgba(0,0,0,.3);overflow-x:auto}
-.history-bar-label{font-family:'Press Start 2P',monospace;font-size:.45rem;color:var(--gold);margin-right:.75rem;white-space:nowrap;align-self:center}
-.history-dot{width:12px;height:12px;border-radius:2px;flex-shrink:0;cursor:pointer;transition:transform .15s;position:relative}
-.history-dot:hover{transform:scale(1.5)}
-.history-dot.ok{background:var(--green)}
-.history-dot.fail{background:var(--red)}
-.history-dot .tooltip{display:none;position:absolute;bottom:120%;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--border);padding:4px 8px;white-space:nowrap;font-size:.85rem;z-index:5;color:var(--text)}
-.history-dot:hover .tooltip{display:block}
+/* ── Header ── */
+.header {
+  text-align: center;
+  padding: 2rem 1rem 1rem;
+}
+.header h1 {
+  font-family: var(--font-pixel);
+  font-size: 1.1rem;
+  color: var(--gold);
+  text-shadow: 0 0 20px rgba(240,200,68,.3);
+  letter-spacing: 2px;
+}
 
-/* Folder */
-.folder{margin-bottom:2rem;border:3px solid var(--border);box-shadow:4px 4px 0 rgba(0,0,0,.3);background:rgba(15,52,96,.2)}
-.folder-header{display:flex;align-items:center;gap:.75rem;padding:.75rem 1.25rem;background:var(--bg3);border-bottom:3px solid var(--border);cursor:pointer;user-select:none;transition:background .2s}
-.folder-header:hover{background:rgba(15,52,96,.9)}
-.folder-icon{font-size:1.5rem;transition:transform .2s}
-.folder.collapsed .folder-icon{transform:rotate(-90deg)}
-.folder-name{font-family:'Press Start 2P',monospace;font-size:.75rem;color:var(--gold);text-shadow:2px 2px 0 rgba(0,0,0,.5)}
-.folder-meta{font-size:1rem;color:var(--dim);margin-left:auto}
-.folder-content{padding:1.25rem}
-.folder.collapsed .folder-content{display:none}
+/* ── System health summary ── */
+.health-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  margin-bottom: 1.5rem;
+  font-family: var(--font-pixel);
+  font-size: .55rem;
+  color: var(--dim);
+}
+.health-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--dim);
+  transition: background .5s, box-shadow .5s;
+}
+.health-dot.good { background: var(--green); box-shadow: 0 0 8px var(--green) }
+.health-dot.warn { background: var(--orange); box-shadow: 0 0 8px var(--orange) }
+.health-dot.crit { background: var(--red); box-shadow: 0 0 8px var(--red); animation: blink 1s infinite }
+@keyframes blink { 50% { opacity: .3 } }
 
-/* Category */
-.category{margin-bottom:2rem}
-.category:last-child{margin-bottom:0}
-.cat-header{display:flex;align-items:center;gap:.6rem;margin-bottom:.75rem;padding-bottom:.4rem;border-bottom:2px dashed rgba(226,181,62,.4)}
-.cat-icon{font-size:1.3rem}
-.cat-title{font-family:'Press Start 2P',monospace;font-size:.7rem;color:var(--gold)}
-.cat-desc{font-size:1rem;color:var(--dim)}
+/* ── Stats grid ── */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: .6rem;
+  margin-bottom: 1.25rem;
+}
+.stat {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: .8rem .7rem .6rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .3s;
+}
+.stat:hover { border-color: var(--border-h) }
+.stat-bar {
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 3px;
+  border-radius: 0 2px 0 0;
+  transition: width 1s ease, background .5s;
+  width: 0;
+}
+.stat-label {
+  font-family: var(--font-pixel);
+  font-size: .5rem;
+  color: var(--dim);
+  text-transform: uppercase;
+  margin-bottom: .35rem;
+}
+.stat-num {
+  font-size: 1.8rem;
+  font-weight: bold;
+  line-height: 1;
+  transition: color .5s;
+}
+.stat-sub { font-size: .95rem; color: var(--dim); margin-top: .15rem }
 
-/* Cards Grid */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.75rem}
+/* Ring gauge */
+.ring-wrap {
+  position: absolute;
+  top: .45rem; right: .45rem;
+  width: 36px; height: 36px;
+}
+.ring-wrap svg { transform: rotate(-90deg); width: 100%; height: 100% }
+.ring-bg { fill: none; stroke: rgba(255,255,255,.06); stroke-width: 3 }
+.ring-fg {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s ease, stroke .5s;
+}
 
-/* Card */
-.card{background:var(--bg2);border:2px solid var(--border);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),3px 3px 0 rgba(0,0,0,.3);padding:1rem;position:relative;transition:transform .15s,box-shadow .15s,border-color .2s;cursor:pointer;overflow:hidden}
-.card:hover{transform:translate(-2px,-2px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),5px 5px 0 rgba(0,0,0,.4);border-color:var(--gold)}
-.card-glow{position:absolute;top:0;left:0;right:0;height:2px;opacity:0;transition:opacity .3s}
-.card:hover .card-glow{opacity:1}
-.card-status{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 2s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-.card-top{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem}
-.card-icon{width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;background:var(--bg);border:2px solid var(--border)}
-.card-name{font-family:'Press Start 2P',monospace;font-size:.55rem;line-height:1.3;color:var(--text)}
-.card-desc{font-size:1rem;color:var(--dim);line-height:1.3;margin-bottom:.5rem}
-.card-tags{display:flex;flex-wrap:wrap;gap:.3rem}
-.tag{font-family:'Press Start 2P',monospace;font-size:.4rem;padding:2px 5px;border:1px solid;background:rgba(0,0,0,.3)}
-.tag-g{color:var(--green);border-color:var(--green)}
-.tag-p{color:var(--pink);border-color:var(--pink)}
-.tag-b{color:var(--blue);border-color:var(--blue)}
-.tag-o{color:var(--orange);border-color:var(--orange)}
-.tag-v{color:var(--purple);border-color:var(--purple)}
-.tag-y{color:var(--gold);border-color:var(--gold)}
-.card-last-run{font-size:.85rem;color:var(--dim);margin-top:.4rem;font-style:italic}
+/* Trend sparkline */
+.sparkline {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 22px;
+  margin-top: .35rem;
+}
+.spark-bar {
+  flex: 1;
+  border-radius: 1px 1px 0 0;
+  transition: height .6s ease;
+  opacity: .6;
+  min-width: 3px;
+}
+.spark-bar:hover { opacity: 1 }
 
-/* Modal Overlay */
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;backdrop-filter:blur(4px);justify-content:center;align-items:flex-start;padding:3rem 1rem;overflow-y:auto}
-.modal-overlay.open{display:flex}
-.modal{background:var(--bg2);border:3px solid var(--border);box-shadow:8px 8px 0 rgba(0,0,0,.5);width:100%;max-width:700px;position:relative;animation:modalIn .2s ease}
-@keyframes modalIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-.modal-close{position:absolute;top:.75rem;right:.75rem;font-family:'Press Start 2P',monospace;font-size:.6rem;background:none;border:2px solid var(--dim);color:var(--dim);padding:4px 8px;cursor:pointer;z-index:2}
-.modal-close:hover{color:var(--gold);border-color:var(--gold)}
+/* ── History ribbon ── */
+.history-ribbon {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 1.25rem;
+  padding: .55rem .75rem;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.hist-label {
+  font-family: var(--font-pixel);
+  font-size: .45rem;
+  color: var(--gold);
+  margin-right: .5rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.hist-dot {
+  width: 10px; height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform .15s;
+  position: relative;
+}
+.hist-dot:hover { transform: scale(1.6) }
+.hist-dot.ok { background: var(--green) }
+.hist-dot.fail { background: var(--red) }
+.hist-tip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface);
+  border: 1px solid var(--border-h);
+  border-radius: 4px;
+  padding: 4px 8px;
+  white-space: nowrap;
+  font-size: .9rem;
+  z-index: 5;
+  color: var(--text);
+  pointer-events: none;
+}
+.hist-dot:hover .hist-tip { display: block }
+.hist-empty { color: var(--dim); font-size: .9rem }
 
-/* Modal header */
-.modal-head{padding:1.25rem;background:var(--bg3);border-bottom:3px solid var(--border);display:flex;align-items:center;gap:1rem}
-.modal-head-icon{width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:2rem;background:var(--bg);border:2px solid var(--border)}
-.modal-head-info h2{font-family:'Press Start 2P',monospace;font-size:.75rem;color:var(--gold);margin-bottom:.3rem}
-.modal-head-info p{font-size:1.1rem;color:var(--dim)}
+/* ── Folder ── */
+.folder {
+  margin-bottom: 1.5rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg2);
+  overflow: hidden;
+}
+.folder-head {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .7rem 1rem;
+  background: var(--bg3);
+  cursor: pointer;
+  user-select: none;
+  transition: background .2s;
+}
+.folder-head:hover { background: var(--surface) }
+.folder-arrow {
+  font-size: .7rem;
+  color: var(--gold);
+  transition: transform .25s;
+}
+.folder.collapsed .folder-arrow { transform: rotate(-90deg) }
+.folder-title {
+  font-family: var(--font-pixel);
+  font-size: .65rem;
+  color: var(--gold);
+}
+.folder-meta { font-size: .95rem; color: var(--dim); margin-left: auto }
+.folder-body { padding: 1rem }
+.folder.collapsed .folder-body { display: none }
+
+/* ── Category ── */
+.cat { margin-bottom: 1.5rem }
+.cat:last-child { margin-bottom: 0 }
+.cat-head {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .6rem;
+  padding-bottom: .35rem;
+  border-bottom: 1px solid var(--border);
+}
+.cat-emoji { font-size: 1.1rem }
+.cat-name { font-family: var(--font-pixel); font-size: .6rem; color: var(--gold) }
+.cat-desc { font-size: .95rem; color: var(--dim); margin-left: .4rem }
+
+/* ── Cards grid ── */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .6rem }
+
+/* ── Card ── */
+.card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: .85rem;
+  cursor: pointer;
+  position: relative;
+  transition: transform .15s, border-color .2s, box-shadow .2s;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  opacity: 0;
+  transition: opacity .3s;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-h);
+  box-shadow: 0 4px 16px var(--shadow);
+}
+.card:hover::before { opacity: 1 }
+.card-led {
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+  animation: led-pulse 2.5s ease-in-out infinite;
+}
+@keyframes led-pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+.card-row { display: flex; align-items: center; gap: .55rem; margin-bottom: .4rem }
+.card-icon {
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.card-title { font-family: var(--font-pixel); font-size: .5rem; line-height: 1.4; color: var(--text) }
+.card-desc { font-size: .95rem; color: var(--dim); line-height: 1.3; margin-bottom: .4rem }
+.card-tags { display: flex; flex-wrap: wrap; gap: .25rem }
+.tag {
+  font-family: var(--font-pixel);
+  font-size: .4rem;
+  padding: 2px 5px;
+  border: 1px solid;
+  border-radius: 3px;
+  background: rgba(0,0,0,.25);
+}
+.tg { color: var(--green); border-color: rgba(74,222,128,.4) }
+.tp { color: var(--pink); border-color: rgba(244,114,182,.4) }
+.tb { color: var(--blue); border-color: rgba(96,165,250,.4) }
+.to { color: var(--orange); border-color: rgba(251,146,60,.4) }
+.tv { color: var(--purple); border-color: rgba(192,132,252,.4) }
+.ty { color: var(--gold); border-color: rgba(240,200,68,.4) }
+.card-last {
+  font-size: .85rem;
+  color: var(--dim);
+  margin-top: .35rem;
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+}
+
+/* Special Run All card */
+.card.special {
+  border-color: var(--gold);
+  background: linear-gradient(135deg, var(--bg3), rgba(240,200,68,.06));
+}
+.card.special .card-led { background: var(--gold); box-shadow: 0 0 8px var(--gold) }
+
+/* ── Modal ── */
+.modal-bg {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.75);
+  backdrop-filter: blur(6px);
+  z-index: 100;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem 1rem;
+  overflow-y: auto;
+}
+.modal-bg.open { display: flex }
+.modal {
+  background: var(--bg2);
+  border: 2px solid var(--border-h);
+  border-radius: 8px;
+  width: 100%;
+  max-width: 680px;
+  position: relative;
+  animation: modal-enter .25s ease;
+  box-shadow: 0 20px 60px rgba(0,0,0,.6);
+}
+@keyframes modal-enter { from { opacity:0; transform:scale(.96) translateY(12px) } to { opacity:1; transform:scale(1) translateY(0) } }
+
+.modal-x {
+  position: absolute; top: .6rem; right: .6rem;
+  font-family: var(--font-pixel); font-size: .5rem;
+  background: none; border: 1px solid var(--dim);
+  color: var(--dim); border-radius: 4px;
+  padding: 3px 8px; cursor: pointer; z-index: 2;
+  transition: all .2s;
+}
+.modal-x:hover { color: var(--gold); border-color: var(--gold) }
+
+.modal-header {
+  padding: 1.1rem 1.25rem;
+  background: var(--bg3);
+  border-bottom: 2px solid var(--border);
+  border-radius: 8px 8px 0 0;
+  display: flex; align-items: center; gap: .8rem;
+}
+.modal-icon {
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.modal-info h2 { font-family: var(--font-pixel); font-size: .65rem; color: var(--gold); margin-bottom: .2rem }
+.modal-info p { font-size: 1rem; color: var(--dim); line-height: 1.3 }
 
 /* Modal tabs */
-.modal-tabs{display:flex;border-bottom:2px solid var(--border);background:rgba(0,0,0,.2)}
-.modal-tab{font-family:'Press Start 2P',monospace;font-size:.5rem;padding:.6rem 1rem;color:var(--dim);cursor:pointer;border-bottom:3px solid transparent;transition:all .2s}
-.modal-tab:hover{color:var(--text)}
-.modal-tab.active{color:var(--gold);border-bottom-color:var(--gold);background:rgba(226,181,62,.05)}
+.m-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: rgba(0,0,0,.15);
+}
+.m-tab {
+  font-family: var(--font-pixel);
+  font-size: .45rem;
+  padding: .55rem .9rem;
+  color: var(--dim);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all .2s;
+}
+.m-tab:hover { color: var(--text) }
+.m-tab.on { color: var(--gold); border-bottom-color: var(--gold); background: var(--gold-dim) }
 
-/* Modal body */
-.modal-body{padding:1.25rem}
-.tab-panel{display:none}
-.tab-panel.active{display:block}
+.m-body { padding: 1.1rem 1.25rem }
+.m-panel { display: none }
+.m-panel.on { display: block }
 
-/* Action buttons in modal */
-.modal-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
-.btn{font-family:'Press Start 2P',monospace;font-size:.5rem;padding:8px 14px;border:2px solid;cursor:pointer;transition:all .2s}
-.btn:hover{transform:translateY(-1px)}
-.btn:disabled{opacity:.4;cursor:wait}
-.btn-exec{background:rgba(74,222,128,.1);color:var(--green);border-color:var(--green)}
-.btn-exec:hover{background:rgba(74,222,128,.2)}
-.btn-dry{background:rgba(251,146,60,.1);color:var(--orange);border-color:var(--orange)}
-.btn-dry:hover{background:rgba(251,146,60,.2)}
-.btn-info{background:rgba(96,165,250,.1);color:var(--blue);border-color:var(--blue)}
-.btn-info:hover{background:rgba(96,165,250,.2)}
-.btn-warn{background:rgba(244,114,182,.1);color:var(--pink);border-color:var(--pink)}
-.btn-warn:hover{background:rgba(244,114,182,.2)}
-.btn-special{background:rgba(226,181,62,.1);color:var(--gold);border-color:var(--gold)}
-.btn-special:hover{background:rgba(226,181,62,.2)}
-.btn.running{animation:btnPulse 1s ease-in-out infinite}
-@keyframes btnPulse{0%,100%{opacity:1}50%{opacity:.5}}
+/* Modal action buttons */
+.m-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .8rem }
+.btn {
+  font-family: var(--font-pixel);
+  font-size: .45rem;
+  padding: 7px 12px;
+  border: 1px solid;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all .2s;
+  background: transparent;
+}
+.btn:hover { transform: translateY(-1px) }
+.btn:disabled { opacity: .35; cursor: wait; transform: none }
+.btn:active { transform: translateY(0) }
+.btn-g { color: var(--green); border-color: var(--green) }
+.btn-g:hover { background: rgba(74,222,128,.12) }
+.btn-o { color: var(--orange); border-color: var(--orange) }
+.btn-o:hover { background: rgba(251,146,60,.12) }
+.btn-b { color: var(--blue); border-color: var(--blue) }
+.btn-b:hover { background: rgba(96,165,250,.12) }
+.btn-p { color: var(--pink); border-color: var(--pink) }
+.btn-p:hover { background: rgba(244,114,182,.12) }
+.btn-y { color: var(--gold); border-color: var(--gold) }
+.btn-y:hover { background: var(--gold-dim) }
+.btn.busy { animation: btn-blink 1s ease-in-out infinite }
+@keyframes btn-blink { 50% { opacity: .4 } }
 
-/* Output area in modal */
-.modal-output{background:rgba(0,0,0,.4);border:1px solid rgba(226,181,62,.2);padding:.75rem;max-height:300px;overflow-y:auto;display:none}
-.modal-output.visible{display:block}
-.modal-output-head{display:flex;justify-content:space-between;margin-bottom:.4rem}
-.modal-output-title{font-family:'Press Start 2P',monospace;font-size:.4rem;color:var(--gold)}
-.output-badge{font-family:'Press Start 2P',monospace;font-size:.4rem;padding:2px 6px;border:1px solid}
-.output-badge.ok{color:var(--green);border-color:var(--green)}
-.output-badge.err{color:var(--red);border-color:var(--red)}
-.output-badge.wait{color:var(--orange);border-color:var(--orange)}
-.modal-output pre{font-family:'VT323',monospace;font-size:1rem;color:var(--dim);white-space:pre-wrap;word-break:break-word;line-height:1.3}
-
-/* History list in modal */
-.run-list{list-style:none}
-.run-item{display:flex;align-items:center;gap:.75rem;padding:.5rem 0;border-bottom:1px solid rgba(226,181,62,.1)}
-.run-item:last-child{border-bottom:none}
-.run-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
-.run-dot.ok{background:var(--green)}
-.run-dot.fail{background:var(--red)}
-.run-preset{font-family:'Press Start 2P',monospace;font-size:.4rem;color:var(--text);min-width:60px}
-.run-time{font-size:.95rem;color:var(--dim)}
-.run-elapsed{font-size:.95rem;color:var(--dim);margin-left:auto}
+/* Modal output */
+.m-out {
+  background: rgba(0,0,0,.35);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .7rem;
+  max-height: 280px;
+  overflow-y: auto;
+  display: none;
+  position: relative;
+}
+.m-out.show { display: block }
+.m-out-head { display: flex; align-items: center; gap: .5rem; margin-bottom: .35rem }
+.m-out-title { font-family: var(--font-pixel); font-size: .4rem; color: var(--dim) }
+.badge {
+  font-family: var(--font-pixel);
+  font-size: .38rem;
+  padding: 2px 6px;
+  border: 1px solid;
+  border-radius: 3px;
+}
+.badge-ok { color: var(--green); border-color: var(--green) }
+.badge-err { color: var(--red); border-color: var(--red) }
+.badge-wait { color: var(--orange); border-color: var(--orange) }
+.m-out-time { font-size: .85rem; color: var(--dim); margin-left: auto }
+.m-out-copy {
+  position: absolute;
+  top: .5rem; right: .5rem;
+  font-family: var(--font-pixel);
+  font-size: .35rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--dim);
+  padding: 2px 6px;
+  cursor: pointer;
+  transition: all .2s;
+}
+.m-out-copy:hover { color: var(--gold); border-color: var(--gold) }
+.m-out pre {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--dim);
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.35;
+}
 
 /* Info grid in modal */
-.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
-.info-block{background:rgba(0,0,0,.2);border:1px solid rgba(226,181,62,.15);padding:.75rem}
-.info-block-title{font-family:'Press Start 2P',monospace;font-size:.4rem;color:var(--gold);margin-bottom:.3rem}
-.info-block-value{font-size:1.1rem;color:var(--text);line-height:1.4}
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem }
+.info-cell {
+  background: rgba(0,0,0,.2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .65rem;
+}
+.info-cell-label { font-family: var(--font-pixel); font-size: .4rem; color: var(--gold); margin-bottom: .25rem }
+.info-cell-val { font-size: 1rem; color: var(--text); line-height: 1.35 }
 
-/* Toast */
-.toast-container{position:fixed;top:1rem;right:1rem;z-index:200;display:flex;flex-direction:column;gap:.5rem}
-.toast{font-family:'VT323',monospace;font-size:1.1rem;padding:.6rem 1rem;border:2px solid;background:var(--bg2);box-shadow:3px 3px 0 rgba(0,0,0,.3);animation:toastIn .3s ease,toastOut .3s ease 4s forwards;max-width:350px}
-@keyframes toastIn{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:translateX(0)}}
-@keyframes toastOut{to{opacity:0;transform:translateX(50px)}}
-.toast.ok{color:var(--green);border-color:var(--green)}
-.toast.err{color:var(--red);border-color:var(--red)}
+/* History list */
+.run-list { list-style: none }
+.run-row {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .4rem 0;
+  border-bottom: 1px solid rgba(240,200,68,.08);
+}
+.run-row:last-child { border-bottom: none }
+.run-led { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0 }
+.run-led.ok { background: var(--green) }
+.run-led.fail { background: var(--red) }
+.run-name { font-family: var(--font-pixel); font-size: .4rem; color: var(--text); min-width: 55px }
+.run-ts { font-size: .9rem; color: var(--dim) }
+.run-dur { font-size: .9rem; color: var(--dim); margin-left: auto }
 
-/* Server indicator */
-.server-ind{position:fixed;bottom:.75rem;right:.75rem;z-index:10;font-family:'Press Start 2P',monospace;font-size:.45rem;padding:5px 10px;border:2px solid;background:var(--bg)}
-.server-ind.on{color:var(--green);border-color:var(--green)}
-.server-ind.off{color:var(--red);border-color:var(--red)}
+/* ── Toast ── */
+.toast-box { position: fixed; top: .8rem; right: .8rem; z-index: 200; display: flex; flex-direction: column; gap: .4rem }
+.toast {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  padding: .5rem .8rem;
+  border: 1px solid;
+  border-radius: 4px;
+  background: var(--bg2);
+  box-shadow: 0 4px 12px var(--shadow);
+  animation: t-in .25s ease, t-out .3s ease 4s forwards;
+  max-width: 320px;
+  display: flex; align-items: center; gap: .4rem;
+}
+@keyframes t-in { from { opacity:0; transform:translateX(30px) } to { opacity:1; transform:translateX(0) } }
+@keyframes t-out { to { opacity:0; transform:translateX(30px) } }
+.toast.ok { color: var(--green); border-color: rgba(74,222,128,.4) }
+.toast.err { color: var(--red); border-color: rgba(239,68,68,.4) }
+.toast-x {
+  font-size: .85rem;
+  cursor: pointer;
+  opacity: .5;
+  margin-left: auto;
+  padding: 0 2px;
+  transition: opacity .2s;
+}
+.toast-x:hover { opacity: 1 }
 
-.footer{text-align:center;padding:1.5rem 1rem;position:relative;z-index:1}
-.footer-art{font-family:'Press Start 2P',monospace;font-size:.45rem;color:var(--gold);opacity:.4;line-height:1.6}
-.footer p{font-size:.9rem;color:var(--dim);margin-top:.3rem}
+/* ── Server indicator ── */
+.srv-badge {
+  position: fixed; bottom: .6rem; right: .6rem; z-index: 10;
+  font-family: var(--font-pixel); font-size: .4rem;
+  padding: 4px 10px;
+  border: 1px solid;
+  border-radius: 4px;
+  background: var(--bg2);
+  transition: all .3s;
+}
+.srv-badge.on { color: var(--green); border-color: rgba(74,222,128,.4) }
+.srv-badge.off { color: var(--red); border-color: rgba(239,68,68,.4) }
 
-::-webkit-scrollbar{width:6px}
-::-webkit-scrollbar-track{background:var(--bg)}
-::-webkit-scrollbar-thumb{background:var(--border)}
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 5px; height: 5px }
+::-webkit-scrollbar-track { background: transparent }
+::-webkit-scrollbar-thumb { background: rgba(240,200,68,.25); border-radius: 3px }
 
-@media(max-width:600px){
-  .header h1{font-size:1rem}
-  .cards{grid-template-columns:1fr}
-  .stats-bar{grid-template-columns:1fr 1fr}
-  .info-grid{grid-template-columns:1fr}
-  .modal{margin:1rem}
+/* ── Responsive ── */
+@media (max-width: 700px) {
+  .stats { grid-template-columns: repeat(2, 1fr) }
+  .stats .stat:last-child { grid-column: span 2 }
+  .cards { grid-template-columns: 1fr }
+  .info-grid { grid-template-columns: 1fr }
+  .header h1 { font-size: .85rem }
+}
+@media (max-width: 450px) {
+  .stats { grid-template-columns: 1fr }
+  .stats .stat:last-child { grid-column: span 1 }
 }
 </style>
 </head>
 <body>
 
-<div class="server-ind off" id="srvInd">OFFLINE</div>
-<div class="toast-container" id="toasts"></div>
+<canvas id="stars"></canvas>
+<div class="toast-box" id="toasts"></div>
+<div class="srv-badge off" id="srv">OFFLINE</div>
 
+<div class="wrap">
 <header class="header">
   <h1>Painel Central</h1>
+  <div class="health-row" id="health">
+    <div class="health-dot" id="h-dot"></div>
+    <span id="h-text">verificando...</span>
+  </div>
 </header>
 
-<main class="main">
-
-<!-- Live Stats -->
-<div class="stats-bar" id="statsBar">
-  <div class="stat-card" id="stat-cpu">
+<!-- Stats -->
+<div class="stats" id="statsGrid">
+  <div class="stat" id="s-cpu">
     <div class="stat-label">CPU</div>
-    <div class="stat-value" id="cpu-val">--</div>
-    <div class="stat-sub" id="cpu-sub">carregando...</div>
-    <div class="stat-ring"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15.9"/><circle class="ring-fill" id="cpu-ring" cx="18" cy="18" r="15.9" stroke="var(--cyan)" stroke-dasharray="100" stroke-dashoffset="100"/></svg></div>
+    <div class="stat-num" id="v-cpu">--</div>
+    <div class="stat-sub" id="sub-cpu">aguardando</div>
+    <div class="ring-wrap"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15.9"/><circle class="ring-fg" id="r-cpu" cx="18" cy="18" r="15.9" stroke="var(--cyan)" stroke-dasharray="100" stroke-dashoffset="100"/></svg></div>
+    <div class="stat-bar" id="bar-cpu"></div>
   </div>
-  <div class="stat-card" id="stat-ram">
+  <div class="stat" id="s-ram">
     <div class="stat-label">RAM</div>
-    <div class="stat-value" id="ram-val">--</div>
-    <div class="stat-sub" id="ram-sub">carregando...</div>
-    <div class="stat-ring"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15.9"/><circle class="ring-fill" id="ram-ring" cx="18" cy="18" r="15.9" stroke="var(--purple)" stroke-dasharray="100" stroke-dashoffset="100"/></svg></div>
+    <div class="stat-num" id="v-ram">--</div>
+    <div class="stat-sub" id="sub-ram">aguardando</div>
+    <div class="ring-wrap"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15.9"/><circle class="ring-fg" id="r-ram" cx="18" cy="18" r="15.9" stroke="var(--purple)" stroke-dasharray="100" stroke-dashoffset="100"/></svg></div>
+    <div class="stat-bar" id="bar-ram"></div>
   </div>
-  <div class="stat-card" id="stat-disk">
-    <div class="stat-label">DISCO C:</div>
-    <div class="stat-value" id="disk-val">--</div>
-    <div class="stat-sub" id="disk-sub">carregando...</div>
-    <div class="stat-ring"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15.9"/><circle class="ring-fill" id="disk-ring" cx="18" cy="18" r="15.9" stroke="var(--gold)" stroke-dasharray="100" stroke-dashoffset="100"/></svg></div>
-    <div class="trend-chart" id="disk-trend"></div>
+  <div class="stat" id="s-disk">
+    <div class="stat-label">Disco C:</div>
+    <div class="stat-num" id="v-disk">--</div>
+    <div class="stat-sub" id="sub-disk">aguardando</div>
+    <div class="ring-wrap"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15.9"/><circle class="ring-fg" id="r-disk" cx="18" cy="18" r="15.9" stroke="var(--gold)" stroke-dasharray="100" stroke-dashoffset="100"/></svg></div>
+    <div class="sparkline" id="spark-disk"></div>
+    <div class="stat-bar" id="bar-disk"></div>
   </div>
-  <div class="stat-card" id="stat-bat">
-    <div class="stat-label">BATERIA</div>
-    <div class="stat-value" id="bat-val">--</div>
-    <div class="stat-sub" id="bat-sub">carregando...</div>
-    <div class="stat-ring"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15.9"/><circle class="ring-fill" id="bat-ring" cx="18" cy="18" r="15.9" stroke="var(--green)" stroke-dasharray="100" stroke-dashoffset="100"/></svg></div>
+  <div class="stat" id="s-bat">
+    <div class="stat-label">Bateria</div>
+    <div class="stat-num" id="v-bat">--</div>
+    <div class="stat-sub" id="sub-bat">aguardando</div>
+    <div class="ring-wrap"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15.9"/><circle class="ring-fg" id="r-bat" cx="18" cy="18" r="15.9" stroke="var(--green)" stroke-dasharray="100" stroke-dashoffset="100"/></svg></div>
+    <div class="stat-bar" id="bar-bat"></div>
   </div>
-  <div class="stat-card">
-    <div class="stat-label">DOWNLOADS</div>
-    <div class="stat-value" id="dl-val">--</div>
+  <div class="stat">
+    <div class="stat-label">Downloads</div>
+    <div class="stat-num" id="v-dl">--</div>
     <div class="stat-sub">arquivos na pasta</div>
+    <div class="stat-bar" id="bar-dl" style="background:var(--blue);width:100%;opacity:.3"></div>
   </div>
 </div>
 
-<!-- Recent runs -->
-<div class="history-bar" id="historyBar">
-  <span class="history-bar-label">Últimas execuções</span>
-  <span style="color:var(--dim);font-size:.9rem" id="historyEmpty">nenhuma ainda</span>
+<!-- History ribbon -->
+<div class="history-ribbon" id="histRib">
+  <span class="hist-label">Runs</span>
+  <span class="hist-empty" id="histNone">nenhuma execucao ainda</span>
 </div>
 
 <!-- Folder -->
-<div class="folder" id="folder-auto">
-  <div class="folder-header" onclick="toggleFolder('folder-auto')">
-    <span class="folder-icon">📁</span>
-    <span class="folder-name">my-life-automations</span>
-    <span class="folder-meta">9 automações · 3 categorias</span>
+<div class="folder" id="f-auto">
+  <div class="folder-head" onclick="toggle('f-auto')">
+    <span class="folder-arrow">&#9660;</span>
+    <span class="folder-title">my-life-automations</span>
+    <span class="folder-meta">9 automacoes &middot; 3 categorias</span>
   </div>
-  <div class="folder-content">
+  <div class="folder-body">
 
-  <section class="category">
-    <div class="cat-header"><span class="cat-icon">🖥️</span><div><div class="cat-title">Eficiência da Máquina</div><div class="cat-desc">Mantém seu notebook rápido, limpo e organizado</div></div></div>
-    <div class="cards">
-      <div class="card" onclick="openModal('downloads-organizer')"><div class="card-glow" style="background:linear-gradient(90deg,var(--green),transparent)"></div><div class="card-status"></div><div class="card-top"><div class="card-icon">📂</div><div class="card-name">Downloads<br>Organizer</div></div><div class="card-desc">Organiza downloads em 12 categorias. Watch mode e undo.</div><div class="card-tags"><span class="tag tag-g">watch</span><span class="tag tag-g">undo</span><span class="tag tag-p">notify</span></div><div class="card-last-run" id="last-downloads-organizer"></div></div>
-      <div class="card" onclick="openModal('duplicate-cleaner')"><div class="card-glow" style="background:linear-gradient(90deg,var(--pink),transparent)"></div><div class="card-status"></div><div class="card-top"><div class="card-icon">🔍</div><div class="card-name">Duplicate<br>Cleaner</div></div><div class="card-desc">Detecta duplicatas por SHA-256. Relatório e purge seguro.</div><div class="card-tags"><span class="tag tag-b">report</span><span class="tag tag-o">SHA-256</span><span class="tag tag-p">notify</span></div><div class="card-last-run" id="last-duplicate-cleaner"></div></div>
-      <div class="card" onclick="openModal('disk-space-sentinel')"><div class="card-glow" style="background:linear-gradient(90deg,var(--blue),transparent)"></div><div class="card-status"></div><div class="card-top"><div class="card-icon">💾</div><div class="card-name">Disk Space<br>Sentinel</div></div><div class="card-desc">Monitora disco, top pastas e arquivos. Histórico com tendência.</div><div class="card-tags"><span class="tag tag-o">history</span><span class="tag tag-b">trend</span><span class="tag tag-p">alerta</span></div><div class="card-last-run" id="last-disk-space-sentinel"></div></div>
-      <div class="card" onclick="openModal('cache-cleaner')"><div class="card-glow" style="background:linear-gradient(90deg,var(--orange),transparent)"></div><div class="card-status"></div><div class="card-top"><div class="card-icon">🧹</div><div class="card-name">Cache &amp; Temp<br>Cleaner</div></div><div class="card-desc">Limpa caches de browsers, %TEMP% e thumbnails.</div><div class="card-tags"><span class="tag tag-o">scan</span><span class="tag tag-g">browsers</span><span class="tag tag-p">notify</span></div><div class="card-last-run" id="last-cache-cleaner"></div></div>
-      <div class="card" onclick="openModal('startup-optimizer')"><div class="card-glow" style="background:linear-gradient(90deg,var(--purple),transparent)"></div><div class="card-status"></div><div class="card-top"><div class="card-icon">🚀</div><div class="card-name">Startup<br>Optimizer</div></div><div class="card-desc">Audita startup do Windows. Classifica e gera relatório.</div><div class="card-tags"><span class="tag tag-b">report</span><span class="tag tag-o">registry</span><span class="tag tag-y">classify</span></div><div class="card-last-run" id="last-startup-optimizer"></div></div>
-    </div>
-  </section>
+    <!-- Eficiencia -->
+    <section class="cat">
+      <div class="cat-head">
+        <span class="cat-emoji">&#128421;</span>
+        <span class="cat-name">Eficiencia da Maquina</span>
+        <span class="cat-desc">&mdash; limpo, rapido e organizado</span>
+      </div>
+      <div class="cards">
+        <div class="card" onclick="openModal('downloads-organizer')" style="--accent:var(--green)">
+          <div style="background:linear-gradient(90deg,var(--green),transparent)" class="card::before"></div>
+          <div class="card-led"></div>
+          <div class="card-row"><div class="card-icon">&#128194;</div><div class="card-title">Downloads<br>Organizer</div></div>
+          <div class="card-desc">Organiza downloads em 12 categorias. Watch mode e undo.</div>
+          <div class="card-tags"><span class="tag tg">watch</span><span class="tag tg">undo</span><span class="tag tp">notify</span></div>
+          <div class="card-last" id="last-downloads-organizer"></div>
+        </div>
+        <div class="card" onclick="openModal('duplicate-cleaner')" style="--accent:var(--pink)">
+          <div class="card-led"></div>
+          <div class="card-row"><div class="card-icon">&#128269;</div><div class="card-title">Duplicate<br>Cleaner</div></div>
+          <div class="card-desc">Detecta duplicatas por SHA-256. Relatorio e purge seguro.</div>
+          <div class="card-tags"><span class="tag tb">report</span><span class="tag to">SHA-256</span><span class="tag tp">notify</span></div>
+          <div class="card-last" id="last-duplicate-cleaner"></div>
+        </div>
+        <div class="card" onclick="openModal('disk-space-sentinel')" style="--accent:var(--blue)">
+          <div class="card-led"></div>
+          <div class="card-row"><div class="card-icon">&#128190;</div><div class="card-title">Disk Space<br>Sentinel</div></div>
+          <div class="card-desc">Monitora disco, top pastas e arquivos. Historico com tendencia.</div>
+          <div class="card-tags"><span class="tag to">history</span><span class="tag tb">trend</span><span class="tag tp">alerta</span></div>
+          <div class="card-last" id="last-disk-space-sentinel"></div>
+        </div>
+        <div class="card" onclick="openModal('cache-cleaner')" style="--accent:var(--orange)">
+          <div class="card-led"></div>
+          <div class="card-row"><div class="card-icon">&#129529;</div><div class="card-title">Cache &amp; Temp<br>Cleaner</div></div>
+          <div class="card-desc">Limpa caches de browsers, %TEMP% e thumbnails.</div>
+          <div class="card-tags"><span class="tag to">scan</span><span class="tag tg">browsers</span><span class="tag tp">notify</span></div>
+          <div class="card-last" id="last-cache-cleaner"></div>
+        </div>
+        <div class="card" onclick="openModal('startup-optimizer')" style="--accent:var(--purple)">
+          <div class="card-led"></div>
+          <div class="card-row"><div class="card-icon">&#128640;</div><div class="card-title">Startup<br>Optimizer</div></div>
+          <div class="card-desc">Audita startup do Windows. Classifica e gera relatorio.</div>
+          <div class="card-tags"><span class="tag tb">report</span><span class="tag to">registry</span><span class="tag ty">classify</span></div>
+          <div class="card-last" id="last-startup-optimizer"></div>
+        </div>
+      </div>
+    </section>
 
-  <section class="category">
-    <div class="cat-header"><span class="cat-icon">📊</span><div><div class="cat-title">Monitoramento &amp; Saúde</div><div class="cat-desc">Vigia CPU, RAM, bateria e conexão em tempo real</div></div></div>
-    <div class="cards">
-      <div class="card" onclick="openModal('process-sentinel')"><div class="card-glow" style="background:linear-gradient(90deg,var(--pink),transparent)"></div><div class="card-status"></div><div class="card-top"><div class="card-icon">⚡</div><div class="card-name">Process<br>Sentinel</div></div><div class="card-desc">Monitora CPU/RAM. Lista processos pesados com alertas.</div><div class="card-tags"><span class="tag tag-b">report</span><span class="tag tag-p">alerta</span><span class="tag tag-o">psutil</span></div><div class="card-last-run" id="last-process-sentinel"></div></div>
-      <div class="card" onclick="openModal('battery-monitor')"><div class="card-glow" style="background:linear-gradient(90deg,var(--green),transparent)"></div><div class="card-status"></div><div class="card-top"><div class="card-icon">🔋</div><div class="card-name">Battery<br>Monitor</div></div><div class="card-desc">Rastreia saúde da bateria, ciclos e hábitos de carga.</div><div class="card-tags"><span class="tag tag-o">history</span><span class="tag tag-b">report</span><span class="tag tag-y">saúde</span></div><div class="card-last-run" id="last-battery-monitor"></div></div>
-      <div class="card" onclick="openModal('wifi-monitor')"><div class="card-glow" style="background:linear-gradient(90deg,var(--blue),transparent)"></div><div class="card-status"></div><div class="card-top"><div class="card-icon">📶</div><div class="card-name">WiFi<br>Monitor</div></div><div class="card-desc">Mede sinal, latência e perda de pacotes. Detecta quedas.</div><div class="card-tags"><span class="tag tag-o">history</span><span class="tag tag-b">report</span><span class="tag tag-g">ping</span></div><div class="card-last-run" id="last-wifi-monitor"></div></div>
-    </div>
-  </section>
+    <!-- Monitoramento -->
+    <section class="cat">
+      <div class="cat-head">
+        <span class="cat-emoji">&#128200;</span>
+        <span class="cat-name">Monitoramento &amp; Saude</span>
+        <span class="cat-desc">&mdash; CPU, RAM, bateria e conexao</span>
+      </div>
+      <div class="cards">
+        <div class="card" onclick="openModal('process-sentinel')" style="--accent:var(--pink)">
+          <div class="card-led"></div>
+          <div class="card-row"><div class="card-icon">&#9889;</div><div class="card-title">Process<br>Sentinel</div></div>
+          <div class="card-desc">Monitora CPU/RAM. Lista processos pesados com alertas.</div>
+          <div class="card-tags"><span class="tag tb">report</span><span class="tag tp">alerta</span><span class="tag to">psutil</span></div>
+          <div class="card-last" id="last-process-sentinel"></div>
+        </div>
+        <div class="card" onclick="openModal('battery-monitor')" style="--accent:var(--green)">
+          <div class="card-led"></div>
+          <div class="card-row"><div class="card-icon">&#128267;</div><div class="card-title">Battery<br>Monitor</div></div>
+          <div class="card-desc">Rastreia saude da bateria, ciclos e habitos de carga.</div>
+          <div class="card-tags"><span class="tag to">history</span><span class="tag tb">report</span><span class="tag ty">saude</span></div>
+          <div class="card-last" id="last-battery-monitor"></div>
+        </div>
+        <div class="card" onclick="openModal('wifi-monitor')" style="--accent:var(--blue)">
+          <div class="card-led"></div>
+          <div class="card-row"><div class="card-icon">&#128246;</div><div class="card-title">WiFi<br>Monitor</div></div>
+          <div class="card-desc">Mede sinal, latencia e perda de pacotes. Detecta quedas.</div>
+          <div class="card-tags"><span class="tag to">history</span><span class="tag tb">report</span><span class="tag tg">ping</span></div>
+          <div class="card-last" id="last-wifi-monitor"></div>
+        </div>
+      </div>
+    </section>
 
-  <section class="category">
-    <div class="cat-header"><span class="cat-icon">🛡️</span><div><div class="cat-title">Segurança &amp; Backup</div><div class="cat-desc">Protege seus arquivos e mantém cópias seguras</div></div></div>
-    <div class="cards">
-      <div class="card" onclick="openModal('auto-backup')"><div class="card-glow" style="background:linear-gradient(90deg,var(--gold),transparent)"></div><div class="card-status"></div><div class="card-top"><div class="card-icon">💼</div><div class="card-name">Auto<br>Backup</div></div><div class="card-desc">Backup incremental inteligente de Documents e Desktop.</div><div class="card-tags"><span class="tag tag-y">incremental</span><span class="tag tag-b">report</span><span class="tag tag-p">notify</span></div><div class="card-last-run" id="last-auto-backup"></div></div>
-    </div>
-  </section>
-
-  <section class="category">
-    <div class="cat-header"><span class="cat-icon">🎮</span><div><div class="cat-title">Orquestrador</div><div class="cat-desc">Roda tudo de uma vez</div></div></div>
-    <div class="cards">
-      <div class="card" onclick="openModal('run-all')" style="border-color:var(--gold);background:linear-gradient(135deg,var(--bg2),rgba(226,181,62,.08))"><div class="card-glow" style="background:linear-gradient(90deg,var(--gold),var(--pink),transparent)"></div><div class="card-status" style="background:var(--gold);box-shadow:0 0 6px var(--gold)"></div><div class="card-top"><div class="card-icon" style="border-color:var(--gold)">⭐</div><div class="card-name">Run All</div></div><div class="card-desc">Organiza, limpa e checa disco em sequência com resumo.</div><div class="card-tags"><span class="tag tag-y">config.toml</span><span class="tag tag-p">resumo</span><span class="tag tag-g">3-em-1</span></div><div class="card-last-run" id="last-run-all"></div></div>
-    </div>
-  </section>
+    <!-- Backup + Orquestrador combined -->
+    <section class="cat">
+      <div class="cat-head">
+        <span class="cat-emoji">&#128737;</span>
+        <span class="cat-name">Seguranca &amp; Orquestrador</span>
+        <span class="cat-desc">&mdash; backup e execucao em lote</span>
+      </div>
+      <div class="cards">
+        <div class="card" onclick="openModal('auto-backup')" style="--accent:var(--cyan)">
+          <div class="card-led"></div>
+          <div class="card-row"><div class="card-icon">&#128188;</div><div class="card-title">Auto<br>Backup</div></div>
+          <div class="card-desc">Backup incremental inteligente de Documents e Desktop.</div>
+          <div class="card-tags"><span class="tag ty">incremental</span><span class="tag tb">report</span><span class="tag tp">notify</span></div>
+          <div class="card-last" id="last-auto-backup"></div>
+        </div>
+        <div class="card special" onclick="openModal('run-all')">
+          <div class="card-led"></div>
+          <div class="card-row"><div class="card-icon" style="border-color:var(--gold)">&#11088;</div><div class="card-title">Run All</div></div>
+          <div class="card-desc">Organiza, limpa e checa disco em sequencia com resumo.</div>
+          <div class="card-tags"><span class="tag ty">config.toml</span><span class="tag tp">resumo</span><span class="tag tg">3-em-1</span></div>
+          <div class="card-last" id="last-run-all"></div>
+        </div>
+      </div>
+    </section>
 
   </div>
 </div>
-
-</main>
-
-<footer class="footer">
-  <div class="footer-art">╔══════════════════════════╗<br>║&nbsp; &nbsp;painel central v3.0 &nbsp; &nbsp;║<br>╚══════════════════════════╝</div>
-  <p>Clique nos cards para abrir detalhes e executar</p>
-</footer>
+</div>
 
 <!-- Modal -->
-<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
-  <div class="modal" id="modal"></div>
+<div class="modal-bg" id="mBg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="mBox"></div>
 </div>
 
 <script>
 const API = location.origin;
+const CIRC = 2 * Math.PI * 15.9;
+
 const META = {
-  'downloads-organizer':{icon:'📂',title:'Downloads Organizer',desc:'Organiza automaticamente os arquivos da pasta Downloads em 12 categorias (Docs, Images, Videos, Audio, Code, Archives, etc.). Suporta monitoramento em tempo real com watchdog e permite reverter a última organização.',presets:[{id:'run',label:'Executar',cls:'btn-exec'},{id:'dry-run',label:'Dry Run',cls:'btn-dry'},{id:'undo',label:'Undo',cls:'btn-warn'}],info:[{t:'Categorias',v:'12 (Docs, Images, Videos, Audio, Code, Archives, Fonts, Data, 3D, Ebooks, Torrents, Others)'},{t:'Funcionalidades',v:'Watch mode (tempo real), Undo (reverter), Manifesto JSON, Sufixos anti-sobrescrita'},{t:'Script',v:'downloads-organizer/organizer.py'},{t:'Dependências',v:'watchdog (opcional, para --watch)'}]},
-  'duplicate-cleaner':{icon:'🔍',title:'Duplicate Cleaner',desc:'Encontra arquivos duplicados usando SHA-256 com pre-filtro por tamanho (otimização). Move duplicatas e downloads órfãos para pasta _Review.',presets:[{id:'run',label:'Executar',cls:'btn-exec'},{id:'dry-run',label:'Dry Run',cls:'btn-dry'},{id:'report',label:'Relatório',cls:'btn-info'},{id:'purge',label:'Purge',cls:'btn-warn'}],info:[{t:'Algoritmo',v:'SHA-256 com pre-filtro por tamanho (pula arquivos únicos)'},{t:'Segurança',v:'Move para _Review/, nunca apaga. Purge opcional.'},{t:'Script',v:'duplicate-cleaner/cleaner.py'},{t:'Relatório',v:'cleanup_report.md com tabela de duplicatas e stats'}]},
-  'disk-space-sentinel':{icon:'💾',title:'Disk Space Sentinel',desc:'Monitora espaço livre no disco C:, identifica maiores pastas e arquivos individuais, e mantém histórico CSV para análise de tendência.',presets:[{id:'run',label:'Executar',cls:'btn-exec'},{id:'dry-run',label:'Dry Run',cls:'btn-dry'},{id:'history',label:'Histórico',cls:'btn-info'}],info:[{t:'Threshold',v:'Alerta quando espaço livre < 15%'},{t:'Análise',v:'Top subpastas + top arquivos por tamanho'},{t:'Histórico',v:'CSV automático com tendência (subindo/caindo)'},{t:'Script',v:'disk-space-sentinel/sentinel.py'}]},
-  'cache-cleaner':{icon:'🧹',title:'Cache & Temp Cleaner',desc:'Limpa caches de Chrome, Edge e Firefox, arquivos temporários do Windows (%TEMP%) e thumbnails do Explorer.',presets:[{id:'scan',label:'Scan',cls:'btn-dry'},{id:'run',label:'Limpar',cls:'btn-exec'},{id:'dry-run',label:'Dry Run',cls:'btn-dry'}],info:[{t:'Browsers',v:'Chrome, Edge, Firefox (Cache, Code Cache, GPUCache)'},{t:'Sistema',v:'%TEMP% (arquivos > N dias), thumbnails do Explorer'},{t:'Modo Scan',v:'Mostra tamanho dos caches sem limpar'},{t:'Script',v:'cache-cleaner/cleaner_cache.py'}]},
-  'startup-optimizer':{icon:'🚀',title:'Startup Optimizer',desc:'Lê itens de startup do registro do Windows (HKCU/HKLM Run) e pastas de inicialização. Classifica cada item como essencial, desativável ou para avaliar.',presets:[{id:'run',label:'Executar',cls:'btn-exec'},{id:'report',label:'Relatório',cls:'btn-info'}],info:[{t:'Fontes',v:'Registry HKCU/HKLM Run keys + Startup folders'},{t:'Classificação',v:'Essencial, Desativável, Avaliar (listas conhecidas)'},{t:'Relatório',v:'Markdown com tabela de itens classificados'},{t:'Script',v:'startup-optimizer/startup_optimizer.py'}]},
-  'process-sentinel':{icon:'⚡',title:'Process Sentinel',desc:'Monitora uso de CPU e RAM do sistema via psutil. Lista os processos mais pesados e alerta quando recursos excedem thresholds configuráveis.',presets:[{id:'run',label:'Executar',cls:'btn-exec'},{id:'report',label:'Relatório',cls:'btn-info'}],info:[{t:'Thresholds',v:'CPU > 80%, RAM > 85% (configurável via CLI)'},{t:'Top Processos',v:'Ordenados por RAM ou CPU'},{t:'Dependência',v:'psutil (obrigatório)'},{t:'Script',v:'process-sentinel/process_sentinel.py'}]},
-  'battery-monitor':{icon:'🔋',title:'Battery Monitor',desc:'Monitora saúde da bateria via psutil e WMI. Rastreia percentual de saúde (full_charge/design_capacity), mantém histórico CSV e alerta para problemas.',presets:[{id:'run',label:'Executar',cls:'btn-exec'},{id:'report',label:'Relatório',cls:'btn-info'},{id:'history',label:'Histórico',cls:'btn-info'}],info:[{t:'Métricas',v:'Nível %, saúde %, plugado, tempo restante'},{t:'Alertas',v:'Bateria < 20%, saúde < 50%, overcharging prolongado'},{t:'Histórico',v:'CSV automático por execução'},{t:'Script',v:'battery-monitor/battery_monitor.py'}]},
-  'wifi-monitor':{icon:'📶',title:'WiFi Monitor',desc:'Usa netsh wlan e ping para medir qualidade da conexão WiFi. Parsing bilíngue (PT/EN) para compatibilidade com locales do Windows.',presets:[{id:'run',label:'Executar',cls:'btn-exec'},{id:'report',label:'Relatório',cls:'btn-info'},{id:'history',label:'Histórico',cls:'btn-info'}],info:[{t:'Métricas',v:'Sinal %, latência ms, perda de pacotes %'},{t:'Alertas',v:'Sinal < 50%, latência > 100ms, perda > 10%'},{t:'Parsing',v:'Bilíngue PT-BR/EN (regex adaptativo)'},{t:'Script',v:'wifi-monitor/wifi_monitor.py'}]},
-  'auto-backup':{icon:'💼',title:'Auto Backup',desc:'Backup incremental comparando mtime. Ignora .git, __pycache__, node_modules, .venv e extensões temporárias.',presets:[{id:'run',label:'Executar',cls:'btn-exec'},{id:'dry-run',label:'Dry Run',cls:'btn-dry'},{id:'report',label:'Relatório',cls:'btn-info'}],info:[{t:'Padrão',v:'Documents + Desktop → pasta de backup'},{t:'Inteligência',v:'Pula arquivos inalterados (mtime), ignora lixo'},{t:'Relatório',v:'Lista de arquivos copiados com tamanhos'},{t:'Script',v:'auto-backup/auto_backup.py'}]},
-  'run-all':{icon:'⭐',title:'Run All',desc:'Orquestrador que roda Downloads Organizer → Duplicate Cleaner → Disk Space Sentinel em sequência com notificação única de resumo.',presets:[{id:'run',label:'Executar Tudo',cls:'btn-special'},{id:'dry-run',label:'Dry Run',cls:'btn-dry'}],info:[{t:'Sequência',v:'Organizer → Cleaner → Sentinel'},{t:'Config',v:'config.toml para personalização'},{t:'Notificação',v:'Resumo único ao final'},{t:'Script',v:'run_all.py'}]}
+  'downloads-organizer':{icon:'\u{1F4C2}',title:'Downloads Organizer',desc:'Organiza automaticamente os arquivos da pasta Downloads em 12 categorias (Docs, Images, Videos, Audio, Code, Archives, etc.). Suporta monitoramento em tempo real com watchdog e permite reverter a ultima organizacao.',presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'dry-run',label:'Dry Run',cls:'btn-o'},{id:'undo',label:'Undo',cls:'btn-p'}],info:[{t:'Categorias',v:'12 (Docs, Images, Videos, Audio, Code, Archives, Fonts, Data, 3D, Ebooks, Torrents, Others)'},{t:'Features',v:'Watch mode (tempo real), Undo (reverter), Manifesto JSON, Sufixos anti-sobrescrita'},{t:'Script',v:'downloads-organizer/organizer.py'},{t:'Deps',v:'watchdog (opcional, para --watch)'}]},
+  'duplicate-cleaner':{icon:'\u{1F50D}',title:'Duplicate Cleaner',desc:'Encontra arquivos duplicados usando SHA-256 com pre-filtro por tamanho. Move duplicatas e downloads orfaos para pasta _Review.',presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'dry-run',label:'Dry Run',cls:'btn-o'},{id:'report',label:'Relatorio',cls:'btn-b'},{id:'purge',label:'Purge',cls:'btn-p'}],info:[{t:'Algoritmo',v:'SHA-256 com pre-filtro por tamanho (pula arquivos unicos)'},{t:'Seguranca',v:'Move para _Review/, nunca apaga. Purge opcional.'},{t:'Script',v:'duplicate-cleaner/cleaner.py'},{t:'Relatorio',v:'cleanup_report.md com tabela de duplicatas e stats'}]},
+  'disk-space-sentinel':{icon:'\u{1F4BE}',title:'Disk Space Sentinel',desc:'Monitora espaco livre no disco C:, identifica maiores pastas e arquivos individuais, e mantem historico CSV para analise de tendencia.',presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'dry-run',label:'Dry Run',cls:'btn-o'},{id:'history',label:'Historico',cls:'btn-b'}],info:[{t:'Threshold',v:'Alerta quando espaco livre < 15%'},{t:'Analise',v:'Top subpastas + top arquivos por tamanho'},{t:'Historico',v:'CSV automatico com tendencia'},{t:'Script',v:'disk-space-sentinel/sentinel.py'}]},
+  'cache-cleaner':{icon:'\u{1F9F9}',title:'Cache & Temp Cleaner',desc:'Limpa caches de Chrome, Edge e Firefox, arquivos temporarios do Windows (%TEMP%) e thumbnails do Explorer.',presets:[{id:'scan',label:'Scan',cls:'btn-o'},{id:'run',label:'Limpar',cls:'btn-g'},{id:'dry-run',label:'Dry Run',cls:'btn-o'}],info:[{t:'Browsers',v:'Chrome, Edge, Firefox (Cache, Code Cache, GPUCache)'},{t:'Sistema',v:'%TEMP% (arquivos > N dias), thumbnails'},{t:'Scan',v:'Mostra tamanho dos caches sem limpar'},{t:'Script',v:'cache-cleaner/cleaner_cache.py'}]},
+  'startup-optimizer':{icon:'\u{1F680}',title:'Startup Optimizer',desc:'Le itens de startup do registro do Windows (HKCU/HKLM Run) e pastas de inicializacao. Classifica cada item.',presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'report',label:'Relatorio',cls:'btn-b'}],info:[{t:'Fontes',v:'Registry HKCU/HKLM Run keys + Startup folders'},{t:'Classificacao',v:'Essencial, Desativavel, Avaliar'},{t:'Relatorio',v:'Markdown com tabela classificada'},{t:'Script',v:'startup-optimizer/startup_optimizer.py'}]},
+  'process-sentinel':{icon:'\u26A1',title:'Process Sentinel',desc:'Monitora uso de CPU e RAM do sistema via psutil. Lista os processos mais pesados e alerta quando recursos excedem thresholds.',presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'report',label:'Relatorio',cls:'btn-b'}],info:[{t:'Thresholds',v:'CPU > 80%, RAM > 85% (configuravel)'},{t:'Top Processos',v:'Ordenados por RAM ou CPU'},{t:'Dep',v:'psutil (obrigatorio)'},{t:'Script',v:'process-sentinel/process_sentinel.py'}]},
+  'battery-monitor':{icon:'\u{1F50B}',title:'Battery Monitor',desc:'Monitora saude da bateria via psutil e WMI. Rastreia percentual de saude, mantem historico CSV e alerta para problemas.',presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'report',label:'Relatorio',cls:'btn-b'},{id:'history',label:'Historico',cls:'btn-b'}],info:[{t:'Metricas',v:'Nivel %, saude %, plugado, tempo restante'},{t:'Alertas',v:'Bateria < 20%, saude < 50%, overcharging'},{t:'Historico',v:'CSV automatico por execucao'},{t:'Script',v:'battery-monitor/battery_monitor.py'}]},
+  'wifi-monitor':{icon:'\u{1F4F6}',title:'WiFi Monitor',desc:'Usa netsh wlan e ping para medir qualidade da conexao WiFi. Parsing bilingue (PT/EN) para compatibilidade com locales do Windows.',presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'report',label:'Relatorio',cls:'btn-b'},{id:'history',label:'Historico',cls:'btn-b'}],info:[{t:'Metricas',v:'Sinal %, latencia ms, perda de pacotes %'},{t:'Alertas',v:'Sinal < 50%, latencia > 100ms, perda > 10%'},{t:'Parsing',v:'Bilingue PT-BR/EN (regex adaptativo)'},{t:'Script',v:'wifi-monitor/wifi_monitor.py'}]},
+  'auto-backup':{icon:'\u{1F4BC}',title:'Auto Backup',desc:'Backup incremental comparando mtime. Ignora .git, __pycache__, node_modules, .venv e extensoes temporarias.',presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'dry-run',label:'Dry Run',cls:'btn-o'},{id:'report',label:'Relatorio',cls:'btn-b'}],info:[{t:'Padrao',v:'Documents + Desktop -> pasta de backup'},{t:'Smart',v:'Pula inalterados (mtime), ignora lixo'},{t:'Relatorio',v:'Lista de arquivos copiados com tamanhos'},{t:'Script',v:'auto-backup/auto_backup.py'}]},
+  'run-all':{icon:'\u2B50',title:'Run All',desc:'Orquestrador que roda Downloads Organizer -> Duplicate Cleaner -> Disk Space Sentinel em sequencia com notificacao unica de resumo.',presets:[{id:'run',label:'Executar Tudo',cls:'btn-y'},{id:'dry-run',label:'Dry Run',cls:'btn-o'}],info:[{t:'Sequencia',v:'Organizer -> Cleaner -> Sentinel'},{t:'Config',v:'config.toml para personalizacao'},{t:'Notificacao',v:'Resumo unico ao final'},{t:'Script',v:'run_all.py'}]}
 };
 
-let runHistory = [];
+let hist = [];
 
-function toggleFolder(id){document.getElementById(id).classList.toggle('collapsed')}
+/* ── Starfield ── */
+(function initStars(){
+  const c = document.getElementById('stars');
+  const ctx = c.getContext('2d');
+  let stars = [];
+  function resize(){ c.width=innerWidth; c.height=innerHeight; seed() }
+  function seed(){
+    stars = [];
+    const n = Math.floor(c.width * c.height / 3000);
+    for(let i=0;i<n;i++) stars.push({x:Math.random()*c.width, y:Math.random()*c.height, r:Math.random()*1.2+.3, s:Math.random()*.4+.1, o:Math.random()});
+  }
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    const t=Date.now()/1000;
+    for(const s of stars){
+      const a = .3 + .7 * (.5+.5*Math.sin(t*s.s + s.o*6.28));
+      ctx.fillStyle=`rgba(255,255,255,${a})`;
+      ctx.beginPath();
+      ctx.arc(s.x,s.y,s.r,0,6.28);
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  addEventListener('resize',resize);
+  resize();
+  draw();
+})();
+
+/* ── Helpers ── */
+function $(id){ return document.getElementById(id) }
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML }
+function clr(p){ return p>90?'var(--red)':p>75?'var(--orange)':'var(--green)' }
 
 function setRing(id, pct){
-  const el=document.getElementById(id);
-  if(el) el.style.strokeDashoffset = 100 - Math.min(pct,100);
+  const el=$(id);
+  if(!el) return;
+  const off = CIRC * (1 - Math.min(pct,100)/100);
+  el.style.strokeDasharray = CIRC;
+  el.style.strokeDashoffset = off;
 }
 
-function colorForPct(pct){return pct>85?'var(--red)':pct>70?'var(--orange)':'var(--green)'}
+function setBar(id, pct, color){
+  const el=$(id);
+  if(!el) return;
+  el.style.width = Math.min(pct,100)+'%';
+  el.style.background = color;
+}
 
+function toggle(id){ $(id).classList.toggle('collapsed') }
+
+/* ── Health summary ── */
+function updateHealth(s){
+  const dot=$('h-dot'), txt=$('h-text');
+  const issues=[];
+  if(s.disk && s.disk.percent>90) issues.push('disco '+s.disk.percent+'%');
+  if(s.ram && s.ram.percent>90) issues.push('RAM '+s.ram.percent+'%');
+  if(s.cpu && s.cpu.percent>90) issues.push('CPU '+s.cpu.percent+'%');
+  if(s.battery && s.battery.percent<15 && !s.battery.plugged) issues.push('bateria '+s.battery.percent+'%');
+
+  if(issues.length){
+    const crit = (s.disk && s.disk.percent>95) || (s.ram && s.ram.percent>95);
+    dot.className='health-dot '+(crit?'crit':'warn');
+    txt.textContent=issues.join(' \u00b7 ');
+    txt.style.color=crit?'var(--red)':'var(--orange)';
+  } else {
+    dot.className='health-dot good';
+    txt.textContent='sistema saudavel';
+    txt.style.color='var(--green)';
+  }
+}
+
+/* ── Stats ── */
 async function loadStats(){
-  try{
-    const r=await fetch(API+'/api/stats',{signal:AbortSignal.timeout(3000)});
-    const s=await r.json();
+  try {
+    const r = await fetch(API+'/api/stats');
+    const s = await r.json();
+
     if(s.cpu){
-      document.getElementById('cpu-val').textContent=s.cpu.percent+'%';
-      document.getElementById('cpu-sub').textContent='uso atual';
-      setRing('cpu-ring',s.cpu.percent);
-      document.getElementById('cpu-ring').style.stroke=colorForPct(s.cpu.percent);
-      document.getElementById('stat-cpu').style.setProperty('--w',s.cpu.percent+'%');
+      $('v-cpu').textContent = s.cpu.percent+'%';
+      $('sub-cpu').textContent = 'uso atual';
+      const c = clr(s.cpu.percent);
+      setRing('r-cpu', s.cpu.percent);
+      $('r-cpu').style.stroke = c;
+      $('v-cpu').style.color = c;
+      setBar('bar-cpu', s.cpu.percent, c);
     }
     if(s.ram){
-      document.getElementById('ram-val').textContent=s.ram.percent+'%';
-      document.getElementById('ram-sub').textContent=s.ram.used_gb+' / '+s.ram.total_gb+' GB';
-      setRing('ram-ring',s.ram.percent);
-      document.getElementById('ram-ring').style.stroke=colorForPct(s.ram.percent);
+      $('v-ram').textContent = s.ram.percent+'%';
+      $('sub-ram').textContent = s.ram.used_gb+' / '+s.ram.total_gb+' GB';
+      const c = clr(s.ram.percent);
+      setRing('r-ram', s.ram.percent);
+      $('r-ram').style.stroke = c;
+      $('v-ram').style.color = c;
+      setBar('bar-ram', s.ram.percent, c);
     }
     if(s.disk){
-      document.getElementById('disk-val').textContent=s.disk.percent+'%';
-      document.getElementById('disk-sub').textContent=s.disk.free_gb+' GB livres';
-      setRing('disk-ring',s.disk.percent);
-      document.getElementById('disk-ring').style.stroke=colorForPct(s.disk.percent);
+      $('v-disk').textContent = s.disk.percent+'%';
+      $('sub-disk').textContent = s.disk.free_gb+' GB livres';
+      const c = clr(s.disk.percent);
+      setRing('r-disk', s.disk.percent);
+      $('r-disk').style.stroke = c;
+      $('v-disk').style.color = c;
+      setBar('bar-disk', s.disk.percent, c);
     }
     if(s.battery){
-      document.getElementById('bat-val').textContent=s.battery.percent+'%';
-      document.getElementById('bat-sub').textContent=s.battery.plugged?'carregando':'na bateria';
-      setRing('bat-ring',s.battery.percent);
-      document.getElementById('bat-ring').style.stroke=s.battery.percent<20?'var(--red)':'var(--green)';
+      $('v-bat').textContent = s.battery.percent+'%';
+      $('sub-bat').textContent = s.battery.plugged ? 'carregando' : 'na bateria';
+      const c = s.battery.percent<20 ? 'var(--red)' : 'var(--green)';
+      setRing('r-bat', s.battery.percent);
+      $('r-bat').style.stroke = c;
+      $('v-bat').style.color = c;
+      setBar('bar-bat', s.battery.percent, c);
     } else {
-      document.getElementById('bat-val').textContent='N/A';
-      document.getElementById('bat-sub').textContent='sem bateria';
+      $('v-bat').textContent = 'N/A';
+      $('sub-bat').textContent = 'sem bateria';
     }
-    if(s.downloads) document.getElementById('dl-val').textContent=s.downloads.file_count;
+    if(s.downloads) $('v-dl').textContent = s.downloads.file_count;
+
     if(s.disk_trend && s.disk_trend.length){
-      const ct=document.getElementById('disk-trend');
-      ct.innerHTML='';
-      const vals=s.disk_trend.map(r=>parseFloat(r.used_percent||r.percent||0));
-      const mx=Math.max(...vals,1);
-      vals.forEach((v,i)=>{
-        const bar=document.createElement('div');
-        bar.className='trend-bar';
-        bar.style.height=Math.max(v/mx*100,5)+'%';
-        bar.title=s.disk_trend[i].timestamp+': '+v+'%';
-        ct.appendChild(bar);
+      const sp=$('spark-disk');
+      sp.innerHTML='';
+      const vals = s.disk_trend.map(r => {
+        const fp = parseFloat(r.free_pct||0);
+        return 100 - fp;
+      });
+      const mx = Math.max(...vals, 1);
+      vals.forEach((v,i) => {
+        const bar = document.createElement('div');
+        bar.className='spark-bar';
+        bar.style.height = Math.max(v/mx*100,8)+'%';
+        bar.style.background = v>90 ? 'var(--red)' : v>75 ? 'var(--orange)' : 'var(--gold)';
+        bar.title = s.disk_trend[i].timestamp.slice(0,16).replace('T',' ')+': '+v.toFixed(1)+'% usado';
+        sp.appendChild(bar);
       });
     }
-  }catch(e){}
+
+    updateHealth(s);
+  } catch(e){}
 }
 
+/* ── History ── */
 async function loadHistory(){
-  try{
-    const r=await fetch(API+'/api/history',{signal:AbortSignal.timeout(2000)});
-    runHistory=await r.json();
-    renderHistoryBar();
-    renderLastRuns();
-  }catch(e){}
+  try {
+    const r = await fetch(API+'/api/history');
+    hist = await r.json();
+    renderRibbon();
+    renderLasts();
+  } catch(e){}
 }
 
-function renderHistoryBar(){
-  const bar=document.getElementById('historyBar');
-  const empty=document.getElementById('historyEmpty');
-  if(!runHistory.length){if(empty)empty.style.display='inline';return}
-  if(empty)empty.style.display='none';
-  const dots=bar.querySelectorAll('.history-dot');
-  dots.forEach(d=>d.remove());
-  runHistory.slice(-50).forEach(h=>{
+function renderRibbon(){
+  const rib=$('histRib');
+  const none=$('histNone');
+  if(!hist.length){ if(none) none.style.display='inline'; return }
+  if(none) none.style.display='none';
+  rib.querySelectorAll('.hist-dot').forEach(d=>d.remove());
+  hist.slice(-60).forEach(h=>{
     const d=document.createElement('div');
-    d.className='history-dot '+(h.returncode===0?'ok':'fail');
-    d.innerHTML='<div class="tooltip">'+esc(h.name)+' ('+h.preset+') '+h.timestamp.slice(11,19)+'</div>';
-    bar.appendChild(d);
+    d.className='hist-dot '+(h.returncode===0?'ok':'fail');
+    d.innerHTML='<div class="hist-tip">'+esc(h.name)+' ('+h.preset+') '+h.timestamp.slice(11,19)+'</div>';
+    rib.appendChild(d);
   });
 }
 
-function renderLastRuns(){
+function renderLasts(){
   const byName={};
-  runHistory.forEach(h=>{byName[h.name]=h});
+  hist.forEach(h=>{ byName[h.name]=h });
   Object.keys(byName).forEach(name=>{
-    const el=document.getElementById('last-'+name);
-    if(!el)return;
+    const el=$('last-'+name);
+    if(!el) return;
     const h=byName[name];
-    const icon=h.returncode===0?'✓':'✗';
-    const color=h.returncode===0?'var(--green)':'var(--red)';
-    el.innerHTML='<span style="color:'+color+'">'+icon+'</span> '+h.preset+' · '+h.timestamp.slice(11,19);
+    const ok=h.returncode===0;
+    el.innerHTML='<span style="color:'+(ok?'var(--green)':'var(--red)') +'">'+(ok?'\u2713':'\u2717')+'</span> '+h.preset+' \u00b7 '+h.timestamp.slice(11,19);
   });
 }
 
+/* ── Modal ── */
 function openModal(name){
-  const m=META[name];if(!m)return;
-  const hist=runHistory.filter(h=>h.name===name).slice(-10).reverse();
-  const modal=document.getElementById('modal');
-  modal.innerHTML=`
-    <button class="modal-close" onclick="closeModal()">ESC</button>
-    <div class="modal-head">
-      <div class="modal-head-icon">${m.icon}</div>
-      <div class="modal-head-info"><h2>${m.title}</h2><p>${m.desc}</p></div>
+  const m=META[name]; if(!m) return;
+  const mHist=hist.filter(h=>h.name===name).slice(-10).reverse();
+  const box=$('mBox');
+  box.innerHTML=`
+    <button class="modal-x" onclick="closeModal()">\u2715</button>
+    <div class="modal-header">
+      <div class="modal-icon">${m.icon}</div>
+      <div class="modal-info"><h2>${m.title}</h2><p>${m.desc}</p></div>
     </div>
-    <div class="modal-tabs">
-      <div class="modal-tab active" onclick="switchTab(this,'tab-exec')">Executar</div>
-      <div class="modal-tab" onclick="switchTab(this,'tab-info')">Detalhes</div>
-      <div class="modal-tab" onclick="switchTab(this,'tab-hist')">Histórico <span style="opacity:.5">(${hist.length})</span></div>
+    <div class="m-tabs">
+      <div class="m-tab on" onclick="mTab(this,'p-exec')">Executar</div>
+      <div class="m-tab" onclick="mTab(this,'p-info')">Detalhes</div>
+      <div class="m-tab" onclick="mTab(this,'p-hist')">Historico (${mHist.length})</div>
     </div>
-    <div class="modal-body">
-      <div class="tab-panel active" id="tab-exec">
-        <div class="modal-actions" id="modal-btns">
-          ${m.presets.map(p=>`<button class="btn ${p.cls}" onclick="runFromModal('${name}','${p.id}',this)">${p.label}</button>`).join('')}
+    <div class="m-body">
+      <div class="m-panel on" id="p-exec">
+        <div class="m-actions" id="m-btns">
+          ${m.presets.map(p=>`<button class="btn ${p.cls}" onclick="runAuto('${name}','${p.id}',this)">${p.label}</button>`).join('')}
         </div>
-        <div class="modal-output" id="modal-output"></div>
+        <div class="m-out" id="m-out">
+          <button class="m-out-copy" onclick="copyOut()">copiar</button>
+        </div>
       </div>
-      <div class="tab-panel" id="tab-info">
+      <div class="m-panel" id="p-info">
         <div class="info-grid">
-          ${m.info.map(i=>`<div class="info-block"><div class="info-block-title">${i.t}</div><div class="info-block-value">${i.v}</div></div>`).join('')}
+          ${m.info.map(i=>`<div class="info-cell"><div class="info-cell-label">${i.t}</div><div class="info-cell-val">${i.v}</div></div>`).join('')}
         </div>
       </div>
-      <div class="tab-panel" id="tab-hist">
-        ${hist.length?`<ul class="run-list">${hist.map(h=>`
-          <li class="run-item">
-            <div class="run-dot ${h.returncode===0?'ok':'fail'}"></div>
-            <div class="run-preset">${h.preset}</div>
-            <div class="run-time">${h.timestamp.replace('T',' ')}</div>
-            <div class="run-elapsed">${h.elapsed_s}s</div>
-          </li>`).join('')}</ul>`:'<p style="color:var(--dim)">Nenhuma execução registrada ainda.</p>'}
+      <div class="m-panel" id="p-hist">
+        ${mHist.length?`<ul class="run-list">${mHist.map(h=>`
+          <li class="run-row">
+            <div class="run-led ${h.returncode===0?'ok':'fail'}"></div>
+            <div class="run-name">${h.preset}</div>
+            <div class="run-ts">${h.timestamp.replace('T',' ')}</div>
+            <div class="run-dur">${h.elapsed_s}s</div>
+          </li>`).join('')}</ul>`:'<p style="color:var(--dim)">Nenhuma execucao registrada ainda.</p>'}
       </div>
     </div>`;
-  document.getElementById('modalOverlay').classList.add('open');
-  document.addEventListener('keydown',escHandler);
+  $('mBg').classList.add('open');
+  document.addEventListener('keydown',escKey);
 }
 
 function closeModal(){
-  document.getElementById('modalOverlay').classList.remove('open');
-  document.removeEventListener('keydown',escHandler);
+  $('mBg').classList.remove('open');
+  document.removeEventListener('keydown',escKey);
+}
+function escKey(e){ if(e.key==='Escape') closeModal() }
+
+function mTab(tab,pid){
+  tab.parentElement.querySelectorAll('.m-tab').forEach(t=>t.classList.remove('on'));
+  tab.classList.add('on');
+  tab.closest('.modal').querySelectorAll('.m-panel').forEach(p=>p.classList.remove('on'));
+  $(pid).classList.add('on');
 }
 
-function escHandler(e){if(e.key==='Escape')closeModal()}
-
-function switchTab(tab,panelId){
-  tab.parentElement.querySelectorAll('.modal-tab').forEach(t=>t.classList.remove('active'));
-  tab.classList.add('active');
-  tab.closest('.modal').querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
-  document.getElementById(panelId).classList.add('active');
+let lastOutput = '';
+function copyOut(){
+  navigator.clipboard.writeText(lastOutput).then(()=>{
+    const btn=$('m-out').querySelector('.m-out-copy');
+    btn.textContent='copiado!';
+    setTimeout(()=>btn.textContent='copiar',1500);
+  });
 }
 
-async function runFromModal(name,preset,btn){
-  const btns=document.getElementById('modal-btns').querySelectorAll('.btn');
-  btns.forEach(b=>{b.disabled=true});
-  const origText=btn.textContent;
-  btn.textContent='Executando...';
-  btn.classList.add('running');
-  const out=document.getElementById('modal-output');
-  out.className='modal-output visible';
-  out.innerHTML=`<div class="modal-output-head"><span class="modal-output-title">Output</span><span class="output-badge wait">EXECUTANDO</span></div><pre>Iniciando ${name} (${preset})...</pre>`;
-  try{
-    const r=await fetch(API+'/api/run?name='+name+'&preset='+preset);
-    const d=await r.json();
+async function runAuto(name,preset,btn){
+  const btns=$('m-btns').querySelectorAll('.btn');
+  btns.forEach(b=>b.disabled=true);
+  const orig=btn.textContent;
+  btn.textContent='...';
+  btn.classList.add('busy');
+  const out=$('m-out');
+  out.className='m-out show';
+  out.querySelector('.m-out-copy').style.display='none';
+  out.innerHTML='<button class="m-out-copy" onclick="copyOut()" style="display:none">copiar</button><div class="m-out-head"><span class="m-out-title">Output</span><span class="badge badge-wait">EXECUTANDO</span></div><pre>Iniciando '+name+' ('+preset+')...</pre>';
+
+  try {
+    const r = await fetch(API+'/api/run?name='+encodeURIComponent(name)+'&preset='+encodeURIComponent(preset));
+    const d = await r.json();
     if(d.error){
-      out.innerHTML=`<div class="modal-output-head"><span class="modal-output-title">Output</span><span class="output-badge err">ERRO</span></div><pre>${esc(d.error)}</pre>`;
+      lastOutput=d.error;
+      out.innerHTML='<button class="m-out-copy" onclick="copyOut()">copiar</button><div class="m-out-head"><span class="m-out-title">Output</span><span class="badge badge-err">ERRO</span></div><pre>'+esc(d.error)+'</pre>';
       toast(name+': erro','err');
     } else {
       const ok=d.returncode===0;
-      const txt=(d.stdout||'')+(d.stderr?'\n'+d.stderr:'');
-      out.innerHTML=`<div class="modal-output-head"><span class="modal-output-title">Output</span><span class="output-badge ${ok?'ok':'err'}">${ok?'SUCESSO':'ERRO'}</span><span style="font-size:.85rem;color:var(--dim);margin-left:.5rem">${d.elapsed_s}s</span></div><pre>${esc(txt||'(sem output)')}</pre>`;
-      toast(name+' ('+preset+'): '+(ok?'sucesso':'erro com código '+d.returncode),ok?'ok':'err');
+      lastOutput=(d.stdout||'')+(d.stderr?'\n'+d.stderr:'');
+      out.innerHTML='<button class="m-out-copy" onclick="copyOut()">copiar</button><div class="m-out-head"><span class="m-out-title">Output</span><span class="badge '+(ok?'badge-ok':'badge-err')+'">'+(ok?'SUCESSO':'ERRO')+'</span><span class="m-out-time">'+d.elapsed_s+'s</span></div><pre>'+esc(lastOutput||'(sem output)')+'</pre>';
+      toast(name+' ('+preset+'): '+(ok?'sucesso':'erro'),ok?'ok':'err');
       loadHistory();
       loadStats();
     }
-  }catch(e){
-    out.innerHTML=`<div class="modal-output-head"><span class="modal-output-title">Output</span><span class="output-badge err">OFFLINE</span></div><pre>Servidor offline. Inicie com:\npython dashboard/server.py</pre>`;
+  } catch(e){
+    lastOutput='Servidor offline';
+    out.innerHTML='<button class="m-out-copy" onclick="copyOut()">copiar</button><div class="m-out-head"><span class="m-out-title">Output</span><span class="badge badge-err">OFFLINE</span></div><pre>Servidor offline. Inicie com:\npython dashboard/server.py</pre>';
     toast('Servidor offline','err');
   }
-  btn.textContent=origText;
-  btn.classList.remove('running');
-  btns.forEach(b=>{b.disabled=false});
+  btn.textContent=orig;
+  btn.classList.remove('busy');
+  btns.forEach(b=>b.disabled=false);
 }
 
 function toast(msg,type){
-  const c=document.getElementById('toasts');
   const t=document.createElement('div');
   t.className='toast '+type;
-  t.textContent=msg;
-  c.appendChild(t);
-  setTimeout(()=>t.remove(),4500);
+  t.innerHTML=esc(msg)+'<span class="toast-x" onclick="this.parentElement.remove()">\u2715</span>';
+  $('toasts').appendChild(t);
+  setTimeout(()=>{ if(t.parentElement) t.remove() },4500);
 }
 
-function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
-
-async function checkServer(){
-  const el=document.getElementById('srvInd');
-  try{
-    const r=await fetch(API+'/api/list',{signal:AbortSignal.timeout(2000)});
-    if(r.ok){el.className='server-ind on';el.textContent='ONLINE';return}
-  }catch(e){}
-  el.className='server-ind off';el.textContent='OFFLINE';
+async function checkSrv(){
+  const el=$('srv');
+  try {
+    const r=await fetch(API+'/api/list');
+    if(r.ok){ el.className='srv-badge on'; el.textContent='ONLINE'; return }
+  } catch(e){}
+  el.className='srv-badge off'; el.textContent='OFFLINE';
 }
 
-checkServer();
-loadStats();
-loadHistory();
-setInterval(checkServer,15000);
-setInterval(loadStats,10000);
-setInterval(loadHistory,30000);
+/* ── Init ── */
+checkSrv(); loadStats(); loadHistory();
+setInterval(checkSrv, 15000);
+setInterval(loadStats, 8000);
+setInterval(loadHistory, 20000);
+
+/* Card accent glow */
+document.querySelectorAll('.card').forEach(c=>{
+  const accent = getComputedStyle(c).getPropertyValue('--accent').trim() || 'var(--gold)';
+  c.style.setProperty('--card-glow', accent);
+  c.querySelector('::before') || (c.style.cssText += `;--accent:${accent}`);
+  const before = document.createElement('style');
+  before.textContent = `.card[style*="${accent}"]::before{background:linear-gradient(90deg,${accent},transparent)}`;
+});
 </script>
 </body>
 </html>
