@@ -19,6 +19,7 @@
   --accent-blue: #60a5fa;
   --accent-purple: #c084fc;
   --accent-orange: #fb923c;
+  --accent-red: #f87171;
   --text-light: #e8d5b7;
   --text-dim: #9ca3af;
   --border-pixel: #e2b53e;
@@ -32,7 +33,6 @@ body {
   overflow-x: hidden;
 }
 
-/* Stars background */
 body::before {
   content: '';
   position: fixed;
@@ -50,21 +50,8 @@ body::before {
   animation: twinkle 4s ease-in-out infinite alternate;
 }
 
-@keyframes twinkle {
-  0% { opacity: 0.6; }
-  100% { opacity: 1; }
-}
+@keyframes twinkle { 0% { opacity: 0.6; } 100% { opacity: 1; } }
 
-/* Pixel border mixin */
-.pixel-border {
-  border: 3px solid var(--border-pixel);
-  box-shadow:
-    inset 0 0 0 1px rgba(0,0,0,0.5),
-    0 0 0 1px rgba(0,0,0,0.5),
-    4px 4px 0 rgba(0,0,0,0.3);
-}
-
-/* Header */
 .header {
   text-align: center;
   padding: 2rem 1rem 1rem;
@@ -78,11 +65,6 @@ body::before {
   color: var(--accent-gold);
   text-shadow: 3px 3px 0 rgba(0,0,0,0.5);
   margin-bottom: 0.5rem;
-}
-
-.header .subtitle {
-  font-size: 1.3rem;
-  color: var(--text-dim);
 }
 
 .header .season-bar {
@@ -103,7 +85,6 @@ body::before {
   border: 2px solid var(--border-pixel);
 }
 
-/* Main Grid */
 .main {
   max-width: 1200px;
   margin: 2rem auto;
@@ -112,10 +93,7 @@ body::before {
   z-index: 1;
 }
 
-/* Category Section */
-.category {
-  margin-bottom: 2.5rem;
-}
+.category { margin-bottom: 2.5rem; }
 
 .category-header {
   display: flex;
@@ -127,13 +105,9 @@ body::before {
 }
 
 .category-icon {
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
   font-size: 1.5rem;
-  image-rendering: pixelated;
 }
 
 .category-title {
@@ -143,42 +117,30 @@ body::before {
   text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
 }
 
-.category-desc {
-  font-size: 1.1rem;
-  color: var(--text-dim);
-}
+.category-desc { font-size: 1.1rem; color: var(--text-dim); }
 
-/* Cards Grid */
 .cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 1rem;
 }
 
-/* Individual Card */
 .card {
   background: var(--bg-panel);
   border: 3px solid var(--border-pixel);
-  box-shadow:
-    inset 0 0 0 1px rgba(0,0,0,0.3),
-    4px 4px 0 rgba(0,0,0,0.3);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.3), 4px 4px 0 rgba(0,0,0,0.3);
   padding: 1.2rem;
   position: relative;
   transition: transform 0.15s, box-shadow 0.15s;
-  cursor: pointer;
   overflow: hidden;
 }
 
 .card:hover {
   transform: translate(-2px, -2px);
-  box-shadow:
-    inset 0 0 0 1px rgba(0,0,0,0.3),
-    6px 6px 0 rgba(0,0,0,0.4);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.3), 6px 6px 0 rgba(0,0,0,0.4);
 }
 
-.card:hover .card-glow {
-  opacity: 1;
-}
+.card:hover .card-glow { opacity: 1; }
 
 .card-glow {
   position: absolute;
@@ -193,18 +155,15 @@ body::before {
   align-items: center;
   gap: 0.75rem;
   margin-bottom: 0.75rem;
+  cursor: pointer;
 }
 
 .card-pixel-icon {
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
   font-size: 1.8rem;
   background: var(--bg-dark);
   border: 2px solid var(--border-pixel);
-  image-rendering: pixelated;
 }
 
 .card-name {
@@ -219,13 +178,14 @@ body::before {
   color: var(--text-dim);
   line-height: 1.4;
   margin-bottom: 0.75rem;
+  cursor: pointer;
 }
 
-/* Tags */
 .card-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
+  margin-bottom: 0.75rem;
 }
 
 .tag {
@@ -243,7 +203,6 @@ body::before {
 .tag-scan { color: var(--accent-orange); border-color: var(--accent-orange); }
 .tag-auto { color: var(--accent-gold); border-color: var(--accent-gold); }
 
-/* Status indicator */
 .card-status {
   position: absolute;
   top: 8px; right: 8px;
@@ -254,37 +213,141 @@ body::before {
   animation: pulse 2s ease-in-out infinite;
 }
 
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+/* Run buttons */
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed rgba(226,181,62,0.3);
 }
 
-/* Footer */
-.footer {
-  text-align: center;
-  padding: 2rem 1rem;
-  position: relative;
-  z-index: 1;
-}
-
-.footer-art {
+.btn-run {
   font-family: 'Press Start 2P', monospace;
   font-size: 0.5rem;
-  color: var(--accent-gold);
-  opacity: 0.5;
-  line-height: 1.6;
+  padding: 6px 12px;
+  border: 2px solid var(--accent-green);
+  background: rgba(74,222,128,0.1);
+  color: var(--accent-green);
+  cursor: pointer;
+  transition: all 0.2s;
 }
 
-.footer p {
+.btn-run:hover {
+  background: rgba(74,222,128,0.25);
+  transform: translateY(-1px);
+}
+
+.btn-run.preset-dry-run, .btn-run.preset-scan {
+  border-color: var(--accent-orange);
+  color: var(--accent-orange);
+  background: rgba(251,146,60,0.1);
+}
+.btn-run.preset-dry-run:hover, .btn-run.preset-scan:hover {
+  background: rgba(251,146,60,0.25);
+}
+
+.btn-run.preset-report, .btn-run.preset-history {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+  background: rgba(96,165,250,0.1);
+}
+.btn-run.preset-report:hover, .btn-run.preset-history:hover {
+  background: rgba(96,165,250,0.25);
+}
+
+.btn-run.preset-undo, .btn-run.preset-purge {
+  border-color: var(--accent-pink);
+  color: var(--accent-pink);
+  background: rgba(244,114,182,0.1);
+}
+.btn-run.preset-undo:hover, .btn-run.preset-purge:hover {
+  background: rgba(244,114,182,0.25);
+}
+
+.btn-run.preset-watch {
+  border-color: var(--accent-purple);
+  color: var(--accent-purple);
+  background: rgba(192,132,252,0.1);
+}
+.btn-run.preset-watch:hover {
+  background: rgba(192,132,252,0.25);
+}
+
+.btn-run:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.btn-run.running {
+  animation: btnPulse 1s ease-in-out infinite;
+}
+
+@keyframes btnPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Output panel */
+.card-output {
+  display: none;
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(226,181,62,0.3);
+  max-height: 250px;
+  overflow-y: auto;
+  position: relative;
+}
+
+.card-output.visible { display: block; }
+
+.output-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.output-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.45rem;
+  color: var(--accent-gold);
+}
+
+.output-status {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.45rem;
+  padding: 2px 6px;
+  border: 1px solid;
+}
+
+.output-status.success { color: var(--accent-green); border-color: var(--accent-green); }
+.output-status.error { color: var(--accent-red); border-color: var(--accent-red); }
+.output-status.running { color: var(--accent-orange); border-color: var(--accent-orange); }
+
+.output-text {
+  font-family: 'VT323', monospace;
   font-size: 1rem;
   color: var(--text-dim);
-  margin-top: 0.5rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.3;
 }
 
-/* Scroll bar */
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: var(--bg-dark); }
-::-webkit-scrollbar-thumb { background: var(--border-pixel); border: 1px solid var(--bg-dark); }
+.btn-close-output {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.4rem;
+  padding: 2px 6px;
+  border: 1px solid var(--text-dim);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.btn-close-output:hover { color: var(--accent-gold); border-color: var(--accent-gold); }
 
 /* Folder wrapper */
 .folder {
@@ -306,18 +369,14 @@ body::before {
   transition: background 0.2s;
 }
 
-.folder-header:hover {
-  background: rgba(15,52,96,0.9);
-}
+.folder-header:hover { background: rgba(15,52,96,0.9); }
 
 .folder-icon {
   font-size: 1.5rem;
   transition: transform 0.2s;
 }
 
-.folder.collapsed .folder-icon {
-  transform: rotate(-90deg);
-}
+.folder.collapsed .folder-icon { transform: rotate(-90deg); }
 
 .folder-name {
   font-family: 'Press Start 2P', monospace;
@@ -332,23 +391,50 @@ body::before {
   margin-left: auto;
 }
 
-.folder-content {
-  padding: 1.5rem;
+.folder-content { padding: 1.5rem; }
+
+.folder.collapsed .folder-content { display: none; }
+
+.folder .category { margin-bottom: 2rem; }
+.folder .category:last-child { margin-bottom: 0; }
+
+/* Server status */
+.server-status {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  z-index: 10;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.5rem;
+  padding: 6px 12px;
+  border: 2px solid;
+  background: var(--bg-dark);
 }
 
-.folder.collapsed .folder-content {
-  display: none;
+.server-status.online { color: var(--accent-green); border-color: var(--accent-green); }
+.server-status.offline { color: var(--accent-red); border-color: var(--accent-red); }
+
+.footer {
+  text-align: center;
+  padding: 2rem 1rem;
+  position: relative;
+  z-index: 1;
 }
 
-.folder .category {
-  margin-bottom: 2rem;
+.footer-art {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.5rem;
+  color: var(--accent-gold);
+  opacity: 0.5;
+  line-height: 1.6;
 }
 
-.folder .category:last-child {
-  margin-bottom: 0;
-}
+.footer p { font-size: 1rem; color: var(--text-dim); margin-top: 0.5rem; }
 
-/* Responsive */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-dark); }
+::-webkit-scrollbar-thumb { background: var(--border-pixel); border: 1px solid var(--bg-dark); }
+
 @media (max-width: 600px) {
   .header h1 { font-size: 1rem; }
   .cards-grid { grid-template-columns: 1fr; }
@@ -358,6 +444,8 @@ body::before {
 </style>
 </head>
 <body>
+
+<div class="server-status offline" id="serverStatus">OFFLINE</div>
 
 <header class="header">
   <h1>Painel Central</h1>
@@ -370,7 +458,6 @@ body::before {
 
 <main class="main">
 
-  <!-- PASTA: my-life-automations -->
   <div class="folder" id="folder-automations">
     <div class="folder-header" onclick="toggleFolder('folder-automations')">
       <span class="folder-icon">📁</span>
@@ -379,7 +466,6 @@ body::before {
     </div>
     <div class="folder-content">
 
-  <!-- CATEGORIA 1: Eficiência da Máquina -->
   <section class="category">
     <div class="category-header">
       <div class="category-icon">🖥️</div>
@@ -390,107 +476,115 @@ body::before {
     </div>
     <div class="cards-grid">
 
-      <div class="card" onclick="toggleDetails(this)">
+      <div class="card" data-automation="downloads-organizer">
         <div class="card-glow" style="background: linear-gradient(90deg, var(--accent-green), transparent);"></div>
         <div class="card-status"></div>
-        <div class="card-top">
+        <div class="card-top" onclick="toggleDetails(this.parentElement)">
           <div class="card-pixel-icon">📂</div>
           <div class="card-name">Downloads<br>Organizer</div>
         </div>
-        <div class="card-desc">Organiza downloads em 12 categorias automaticamente. Watch mode em tempo real. Undo para reverter.</div>
+        <div class="card-desc" onclick="toggleDetails(this.parentElement)">Organiza downloads em 12 categorias automaticamente. Watch mode em tempo real. Undo para reverter.</div>
         <div class="card-tags">
           <span class="tag tag-cli">--watch</span>
           <span class="tag tag-cli">--undo</span>
           <span class="tag tag-notify">notificação</span>
           <span class="tag tag-auto">12 categorias</span>
         </div>
-        <div class="card-details" style="display:none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-pixel);">
-          <code style="font-size: 1rem; color: var(--accent-green); display:block; margin-bottom: 4px;">python organizer.py</code>
-          <code style="font-size: 1rem; color: var(--accent-green); display:block; margin-bottom: 4px;">python organizer.py --watch</code>
-          <code style="font-size: 1rem; color: var(--accent-green); display:block;">python organizer.py --undo</code>
+        <div class="card-actions">
+          <button class="btn-run" onclick="runAutomation('downloads-organizer','run',this)">Executar</button>
+          <button class="btn-run preset-dry-run" onclick="runAutomation('downloads-organizer','dry-run',this)">Dry Run</button>
+          <button class="btn-run preset-undo" onclick="runAutomation('downloads-organizer','undo',this)">Undo</button>
         </div>
+        <div class="card-output" id="output-downloads-organizer"></div>
       </div>
 
-      <div class="card" onclick="toggleDetails(this)">
+      <div class="card" data-automation="duplicate-cleaner">
         <div class="card-glow" style="background: linear-gradient(90deg, var(--accent-pink), transparent);"></div>
         <div class="card-status"></div>
-        <div class="card-top">
+        <div class="card-top" onclick="toggleDetails(this.parentElement)">
           <div class="card-pixel-icon">🔍</div>
           <div class="card-name">Duplicate<br>Cleaner</div>
         </div>
-        <div class="card-desc">Detecta duplicatas por SHA-256 com pre-filtro por tamanho. Relatório markdown. Purge seguro.</div>
+        <div class="card-desc" onclick="toggleDetails(this.parentElement)">Detecta duplicatas por SHA-256 com pre-filtro por tamanho. Relatório markdown. Purge seguro.</div>
         <div class="card-tags">
           <span class="tag tag-report">--report</span>
           <span class="tag tag-cli">--purge</span>
           <span class="tag tag-scan">SHA-256</span>
           <span class="tag tag-notify">notificação</span>
         </div>
-        <div class="card-details" style="display:none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-pixel);">
-          <code style="font-size: 1rem; color: var(--accent-green); display:block; margin-bottom: 4px;">python cleaner.py --report</code>
-          <code style="font-size: 1rem; color: var(--accent-green); display:block;">python cleaner.py --purge</code>
+        <div class="card-actions">
+          <button class="btn-run" onclick="runAutomation('duplicate-cleaner','run',this)">Executar</button>
+          <button class="btn-run preset-dry-run" onclick="runAutomation('duplicate-cleaner','dry-run',this)">Dry Run</button>
+          <button class="btn-run preset-report" onclick="runAutomation('duplicate-cleaner','report',this)">Relatório</button>
         </div>
+        <div class="card-output" id="output-duplicate-cleaner"></div>
       </div>
 
-      <div class="card" onclick="toggleDetails(this)">
+      <div class="card" data-automation="disk-space-sentinel">
         <div class="card-glow" style="background: linear-gradient(90deg, var(--accent-blue), transparent);"></div>
         <div class="card-status"></div>
-        <div class="card-top">
+        <div class="card-top" onclick="toggleDetails(this.parentElement)">
           <div class="card-pixel-icon">💾</div>
           <div class="card-name">Disk Space<br>Sentinel</div>
         </div>
-        <div class="card-desc">Monitora espaço em disco, top pastas e arquivos. Histórico CSV com análise de tendência.</div>
+        <div class="card-desc" onclick="toggleDetails(this.parentElement)">Monitora espaço em disco, top pastas e arquivos. Histórico CSV com análise de tendência.</div>
         <div class="card-tags">
           <span class="tag tag-scan">--history</span>
           <span class="tag tag-report">tendência</span>
           <span class="tag tag-notify">alerta</span>
         </div>
-        <div class="card-details" style="display:none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-pixel);">
-          <code style="font-size: 1rem; color: var(--accent-green); display:block; margin-bottom: 4px;">python sentinel.py</code>
-          <code style="font-size: 1rem; color: var(--accent-green); display:block;">python sentinel.py --history 20</code>
+        <div class="card-actions">
+          <button class="btn-run" onclick="runAutomation('disk-space-sentinel','run',this)">Executar</button>
+          <button class="btn-run preset-dry-run" onclick="runAutomation('disk-space-sentinel','dry-run',this)">Dry Run</button>
+          <button class="btn-run preset-history" onclick="runAutomation('disk-space-sentinel','history',this)">Histórico</button>
         </div>
+        <div class="card-output" id="output-disk-space-sentinel"></div>
       </div>
 
-      <div class="card" onclick="toggleDetails(this)">
+      <div class="card" data-automation="cache-cleaner">
         <div class="card-glow" style="background: linear-gradient(90deg, var(--accent-orange), transparent);"></div>
         <div class="card-status"></div>
-        <div class="card-top">
+        <div class="card-top" onclick="toggleDetails(this.parentElement)">
           <div class="card-pixel-icon">🧹</div>
           <div class="card-name">Cache &amp; Temp<br>Cleaner</div>
         </div>
-        <div class="card-desc">Limpa caches de Chrome, Edge, Firefox, %TEMP% e thumbnails do Windows.</div>
+        <div class="card-desc" onclick="toggleDetails(this.parentElement)">Limpa caches de Chrome, Edge, Firefox, %TEMP% e thumbnails do Windows.</div>
         <div class="card-tags">
           <span class="tag tag-scan">--scan</span>
           <span class="tag tag-cli">browsers</span>
           <span class="tag tag-notify">notificação</span>
         </div>
-        <div class="card-details" style="display:none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-pixel);">
-          <code style="font-size: 1rem; color: var(--accent-green); display:block; margin-bottom: 4px;">python cleaner_cache.py --scan</code>
-          <code style="font-size: 1rem; color: var(--accent-green); display:block;">python cleaner_cache.py --max-age-days 3</code>
+        <div class="card-actions">
+          <button class="btn-run preset-scan" onclick="runAutomation('cache-cleaner','scan',this)">Scan</button>
+          <button class="btn-run" onclick="runAutomation('cache-cleaner','run',this)">Limpar</button>
+          <button class="btn-run preset-dry-run" onclick="runAutomation('cache-cleaner','dry-run',this)">Dry Run</button>
         </div>
+        <div class="card-output" id="output-cache-cleaner"></div>
       </div>
 
-      <div class="card" onclick="toggleDetails(this)">
+      <div class="card" data-automation="startup-optimizer">
         <div class="card-glow" style="background: linear-gradient(90deg, var(--accent-purple), transparent);"></div>
         <div class="card-status"></div>
-        <div class="card-top">
+        <div class="card-top" onclick="toggleDetails(this.parentElement)">
           <div class="card-pixel-icon">🚀</div>
           <div class="card-name">Startup<br>Optimizer</div>
         </div>
-        <div class="card-desc">Audita programas de inicialização. Classifica como essencial, desativável ou para avaliar.</div>
+        <div class="card-desc" onclick="toggleDetails(this.parentElement)">Audita programas de inicialização. Classifica como essencial, desativável ou para avaliar.</div>
         <div class="card-tags">
           <span class="tag tag-report">--report</span>
           <span class="tag tag-scan">registry</span>
           <span class="tag tag-auto">classificação</span>
         </div>
-        <div class="card-details" style="display:none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-pixel);">
-          <code style="font-size: 1rem; color: var(--accent-green); display:block;">python startup_optimizer.py --report</code>
+        <div class="card-actions">
+          <button class="btn-run" onclick="runAutomation('startup-optimizer','run',this)">Executar</button>
+          <button class="btn-run preset-report" onclick="runAutomation('startup-optimizer','report',this)">Relatório</button>
         </div>
+        <div class="card-output" id="output-startup-optimizer"></div>
       </div>
 
     </div>
   </section>
 
-  <!-- CATEGORIA 2: Monitoramento & Saúde -->
   <section class="category">
     <div class="category-header">
       <div class="category-icon">📊</div>
@@ -501,69 +595,73 @@ body::before {
     </div>
     <div class="cards-grid">
 
-      <div class="card" onclick="toggleDetails(this)">
+      <div class="card" data-automation="process-sentinel">
         <div class="card-glow" style="background: linear-gradient(90deg, var(--accent-pink), transparent);"></div>
         <div class="card-status"></div>
-        <div class="card-top">
+        <div class="card-top" onclick="toggleDetails(this.parentElement)">
           <div class="card-pixel-icon">⚡</div>
           <div class="card-name">Process<br>Sentinel</div>
         </div>
-        <div class="card-desc">Monitora CPU e RAM. Lista processos mais pesados. Alerta quando recursos passam do threshold.</div>
+        <div class="card-desc" onclick="toggleDetails(this.parentElement)">Monitora CPU e RAM. Lista processos mais pesados. Alerta quando recursos passam do threshold.</div>
         <div class="card-tags">
           <span class="tag tag-report">--report</span>
           <span class="tag tag-notify">alerta</span>
           <span class="tag tag-scan">psutil</span>
         </div>
-        <div class="card-details" style="display:none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-pixel);">
-          <code style="font-size: 1rem; color: var(--accent-green); display:block; margin-bottom: 4px;">python process_sentinel.py --report</code>
-          <code style="font-size: 1rem; color: var(--accent-green); display:block;">python process_sentinel.py --cpu-threshold 70 --ram-threshold 85</code>
+        <div class="card-actions">
+          <button class="btn-run" onclick="runAutomation('process-sentinel','run',this)">Executar</button>
+          <button class="btn-run preset-report" onclick="runAutomation('process-sentinel','report',this)">Relatório</button>
         </div>
+        <div class="card-output" id="output-process-sentinel"></div>
       </div>
 
-      <div class="card" onclick="toggleDetails(this)">
+      <div class="card" data-automation="battery-monitor">
         <div class="card-glow" style="background: linear-gradient(90deg, var(--accent-green), transparent);"></div>
         <div class="card-status"></div>
-        <div class="card-top">
+        <div class="card-top" onclick="toggleDetails(this.parentElement)">
           <div class="card-pixel-icon">🔋</div>
           <div class="card-name">Battery<br>Monitor</div>
         </div>
-        <div class="card-desc">Rastreia saúde da bateria, ciclos de carga e hábitos. Histórico CSV com alertas inteligentes.</div>
+        <div class="card-desc" onclick="toggleDetails(this.parentElement)">Rastreia saúde da bateria, ciclos de carga e hábitos. Histórico CSV com alertas inteligentes.</div>
         <div class="card-tags">
           <span class="tag tag-scan">--history</span>
           <span class="tag tag-report">--report</span>
           <span class="tag tag-notify">alerta</span>
           <span class="tag tag-auto">saúde %</span>
         </div>
-        <div class="card-details" style="display:none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-pixel);">
-          <code style="font-size: 1rem; color: var(--accent-green); display:block; margin-bottom: 4px;">python battery_monitor.py --report</code>
-          <code style="font-size: 1rem; color: var(--accent-green); display:block;">python battery_monitor.py --history 20</code>
+        <div class="card-actions">
+          <button class="btn-run" onclick="runAutomation('battery-monitor','run',this)">Executar</button>
+          <button class="btn-run preset-report" onclick="runAutomation('battery-monitor','report',this)">Relatório</button>
+          <button class="btn-run preset-history" onclick="runAutomation('battery-monitor','history',this)">Histórico</button>
         </div>
+        <div class="card-output" id="output-battery-monitor"></div>
       </div>
 
-      <div class="card" onclick="toggleDetails(this)">
+      <div class="card" data-automation="wifi-monitor">
         <div class="card-glow" style="background: linear-gradient(90deg, var(--accent-blue), transparent);"></div>
         <div class="card-status"></div>
-        <div class="card-top">
+        <div class="card-top" onclick="toggleDetails(this.parentElement)">
           <div class="card-pixel-icon">📶</div>
           <div class="card-name">WiFi<br>Monitor</div>
         </div>
-        <div class="card-desc">Mede sinal, latência e perda de pacotes. Detecta quedas. Histórico de qualidade da conexão.</div>
+        <div class="card-desc" onclick="toggleDetails(this.parentElement)">Mede sinal, latência e perda de pacotes. Detecta quedas. Histórico de qualidade da conexão.</div>
         <div class="card-tags">
           <span class="tag tag-scan">--history</span>
           <span class="tag tag-report">--report</span>
           <span class="tag tag-notify">alerta</span>
           <span class="tag tag-cli">ping</span>
         </div>
-        <div class="card-details" style="display:none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-pixel);">
-          <code style="font-size: 1rem; color: var(--accent-green); display:block; margin-bottom: 4px;">python wifi_monitor.py --report</code>
-          <code style="font-size: 1rem; color: var(--accent-green); display:block;">python wifi_monitor.py --history</code>
+        <div class="card-actions">
+          <button class="btn-run" onclick="runAutomation('wifi-monitor','run',this)">Executar</button>
+          <button class="btn-run preset-report" onclick="runAutomation('wifi-monitor','report',this)">Relatório</button>
+          <button class="btn-run preset-history" onclick="runAutomation('wifi-monitor','history',this)">Histórico</button>
         </div>
+        <div class="card-output" id="output-wifi-monitor"></div>
       </div>
 
     </div>
   </section>
 
-  <!-- CATEGORIA 3: Segurança & Backup -->
   <section class="category">
     <div class="category-header">
       <div class="category-icon">🛡️</div>
@@ -574,30 +672,31 @@ body::before {
     </div>
     <div class="cards-grid">
 
-      <div class="card" onclick="toggleDetails(this)">
+      <div class="card" data-automation="auto-backup">
         <div class="card-glow" style="background: linear-gradient(90deg, var(--accent-gold), transparent);"></div>
         <div class="card-status"></div>
-        <div class="card-top">
+        <div class="card-top" onclick="toggleDetails(this.parentElement)">
           <div class="card-pixel-icon">💼</div>
           <div class="card-name">Auto<br>Backup</div>
         </div>
-        <div class="card-desc">Backup incremental de Documents e Desktop. Ignora node_modules, .venv e temporários. Relatório detalhado.</div>
+        <div class="card-desc" onclick="toggleDetails(this.parentElement)">Backup incremental de Documents e Desktop. Ignora node_modules, .venv e temporários. Relatório detalhado.</div>
         <div class="card-tags">
           <span class="tag tag-auto">incremental</span>
           <span class="tag tag-report">--report</span>
           <span class="tag tag-notify">notificação</span>
           <span class="tag tag-cli">--sources</span>
         </div>
-        <div class="card-details" style="display:none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border-pixel);">
-          <code style="font-size: 1rem; color: var(--accent-green); display:block; margin-bottom: 4px;">python auto_backup.py --report</code>
-          <code style="font-size: 1rem; color: var(--accent-green); display:block;">python auto_backup.py --sources ~/Projects ~/Desktop --dest D:\Backups</code>
+        <div class="card-actions">
+          <button class="btn-run" onclick="runAutomation('auto-backup','run',this)">Executar</button>
+          <button class="btn-run preset-dry-run" onclick="runAutomation('auto-backup','dry-run',this)">Dry Run</button>
+          <button class="btn-run preset-report" onclick="runAutomation('auto-backup','report',this)">Relatório</button>
         </div>
+        <div class="card-output" id="output-auto-backup"></div>
       </div>
 
     </div>
   </section>
 
-  <!-- Run All -->
   <section class="category">
     <div class="category-header">
       <div class="category-icon">🎮</div>
@@ -607,53 +706,130 @@ body::before {
       </div>
     </div>
     <div class="cards-grid">
-      <div class="card" onclick="toggleDetails(this)" style="border-color: var(--accent-gold); background: linear-gradient(135deg, var(--bg-panel), rgba(226,181,62,0.1));">
+      <div class="card" data-automation="run-all" style="border-color: var(--accent-gold); background: linear-gradient(135deg, var(--bg-panel), rgba(226,181,62,0.1));">
         <div class="card-glow" style="background: linear-gradient(90deg, var(--accent-gold), var(--accent-pink), transparent);"></div>
         <div class="card-status" style="background: var(--accent-gold); box-shadow: 0 0 6px var(--accent-gold);"></div>
-        <div class="card-top">
+        <div class="card-top" onclick="toggleDetails(this.parentElement)">
           <div class="card-pixel-icon" style="border-color: var(--accent-gold);">⭐</div>
           <div class="card-name">Run All</div>
         </div>
-        <div class="card-desc">Organiza downloads → limpa duplicatas → checa disco. Notificação única com resumo completo. Configurável via config.toml.</div>
+        <div class="card-desc" onclick="toggleDetails(this.parentElement)">Organiza downloads, limpa duplicatas e checa disco. Notificação única com resumo completo.</div>
         <div class="card-tags">
           <span class="tag tag-auto">config.toml</span>
           <span class="tag tag-notify">resumo único</span>
           <span class="tag tag-cli">3-em-1</span>
         </div>
-        <div class="card-details" style="display:none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--accent-gold);">
-          <code style="font-size: 1rem; color: var(--accent-gold); display:block; margin-bottom: 4px;">python run_all.py</code>
-          <code style="font-size: 1rem; color: var(--accent-gold); display:block;">python run_all.py --dry-run</code>
+        <div class="card-actions">
+          <button class="btn-run" onclick="runAutomation('run-all','run',this)" style="border-color: var(--accent-gold); color: var(--accent-gold); background: rgba(226,181,62,0.1);">Executar Tudo</button>
+          <button class="btn-run preset-dry-run" onclick="runAutomation('run-all','dry-run',this)">Dry Run</button>
         </div>
+        <div class="card-output" id="output-run-all"></div>
       </div>
     </div>
   </section>
 
-    </div><!-- /folder-content -->
-  </div><!-- /folder -->
+    </div>
+  </div>
 
 </main>
 
 <footer class="footer">
   <div class="footer-art">
     ╔══════════════════════════════╗<br>
-    ║&nbsp; &nbsp; &nbsp;painel central v2.0 &nbsp; &nbsp; &nbsp;║<br>
+    ║&nbsp; &nbsp; &nbsp;painel central v3.0 &nbsp; &nbsp; &nbsp;║<br>
     ║&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;made with 💜 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;║<br>
     ╚══════════════════════════════╝
   </div>
-  <p>Clique nas pastas para expandir · nos cards para ver os comandos</p>
+  <p>Clique nas pastas para expandir · nos botões para executar</p>
 </footer>
 
 <script>
+const API = window.location.origin;
+
 function toggleFolder(id) {
   document.getElementById(id).classList.toggle('collapsed');
 }
 
 function toggleDetails(card) {
-  const details = card.querySelector('.card-details');
-  if (details) {
-    details.style.display = details.style.display === 'none' ? 'block' : 'none';
+  const actions = card.querySelector('.card-actions');
+  if (actions) {
+    actions.style.display = actions.style.display === 'none' ? 'flex' : (actions.style.display === 'flex' ? 'none' : 'flex');
   }
 }
+
+function showOutput(name, status, text) {
+  const el = document.getElementById('output-' + name);
+  if (!el) return;
+  const statusClass = status === 'running' ? 'running' : (status === 'success' ? 'success' : 'error');
+  const statusLabel = status === 'running' ? 'EXECUTANDO...' : (status === 'success' ? 'SUCESSO' : 'ERRO');
+  el.className = 'card-output visible';
+  el.innerHTML =
+    '<div class="output-header">' +
+      '<span class="output-title">Output</span>' +
+      '<span>' +
+        '<span class="output-status ' + statusClass + '">' + statusLabel + '</span> ' +
+        '<button class="btn-close-output" onclick="this.closest(\'.card-output\').className=\'card-output\'">X</button>' +
+      '</span>' +
+    '</div>' +
+    '<div class="output-text">' + escapeHtml(text) + '</div>';
+  el.scrollTop = el.scrollHeight;
+}
+
+function escapeHtml(text) {
+  const d = document.createElement('div');
+  d.textContent = text;
+  return d.innerHTML;
+}
+
+async function runAutomation(name, preset, btn) {
+  const allBtns = btn.parentElement.querySelectorAll('.btn-run');
+  allBtns.forEach(b => { b.disabled = true; });
+  btn.classList.add('running');
+  btn.textContent = 'Executando...';
+
+  showOutput(name, 'running', 'Iniciando ' + name + ' (' + preset + ')...');
+
+  try {
+    const res = await fetch(API + '/api/run?name=' + name + '&preset=' + preset);
+    const data = await res.json();
+
+    if (data.error) {
+      showOutput(name, 'error', data.error);
+    } else {
+      const output = (data.stdout || '') + (data.stderr ? '\n--- stderr ---\n' + data.stderr : '');
+      showOutput(name, data.returncode === 0 ? 'success' : 'error', output || '(sem output)');
+    }
+  } catch (e) {
+    showOutput(name, 'error', 'Servidor offline. Inicie com:\npython dashboard/server.py');
+  }
+
+  btn.classList.remove('running');
+  const labels = {
+    'run': 'Executar', 'dry-run': 'Dry Run', 'scan': 'Scan',
+    'report': 'Relatório', 'history': 'Histórico', 'undo': 'Undo',
+    'purge': 'Purge', 'watch': 'Watch'
+  };
+  btn.textContent = labels[preset] || 'Executar';
+  if (name === 'run-all' && preset === 'run') btn.textContent = 'Executar Tudo';
+  allBtns.forEach(b => { b.disabled = false; });
+}
+
+async function checkServer() {
+  const el = document.getElementById('serverStatus');
+  try {
+    const res = await fetch(API + '/api/list', { signal: AbortSignal.timeout(2000) });
+    if (res.ok) {
+      el.className = 'server-status online';
+      el.textContent = 'ONLINE';
+      return;
+    }
+  } catch {}
+  el.className = 'server-status offline';
+  el.textContent = 'OFFLINE';
+}
+
+checkServer();
+setInterval(checkServer, 10000);
 </script>
 
 </body>
