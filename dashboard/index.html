@@ -390,19 +390,29 @@ body {
 
 /* ── Pomodoro widget ── */
 .pomo-widget {
-  background: var(--bg2);
+  background: linear-gradient(135deg, var(--bg2) 0%, rgba(240,200,68,.03) 100%);
   border: 2px solid var(--border);
   border-radius: var(--radius);
-  padding: 1rem;
+  padding: 1.2rem;
   margin-bottom: 1.25rem;
   display: none;
+  position: relative;
+  overflow: hidden;
 }
+.pomo-widget::before {
+  content:''; position:absolute; inset:-2px; border-radius:var(--radius);
+  background:linear-gradient(45deg,transparent,rgba(240,200,68,.15),transparent);
+  opacity:0; transition:opacity .4s;
+}
+.pomo-widget.running::before { opacity:1; animation:pomoGlow 2s ease-in-out infinite }
+@keyframes pomoGlow { 0%,100%{opacity:.3} 50%{opacity:.8} }
 .pomo-widget.active { display: block }
 .pomo-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: .8rem;
+  margin-bottom: 1rem;
+  position:relative; z-index:1;
 }
 .pomo-title {
   font-family: var(--font-pixel);
@@ -419,59 +429,73 @@ body {
 .pomo-body {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 2rem;
   flex-wrap: wrap;
   justify-content: center;
+  position:relative; z-index:1;
 }
 .pomo-hourglass {
-  width: 80px;
-  height: 100px;
+  width: 120px;
+  height: 150px;
   position: relative;
+  filter: drop-shadow(0 0 8px rgba(240,200,68,.2));
 }
 .pomo-hourglass svg { width: 100%; height: 100% }
+.pomo-widget.running .pomo-hourglass { filter: drop-shadow(0 0 15px rgba(240,200,68,.5)); }
 .pomo-timer {
   text-align: center;
 }
 .pomo-time {
   font-family: var(--font-pixel);
-  font-size: 1.5rem;
+  font-size: 1.8rem;
   color: var(--gold);
-  letter-spacing: 2px;
+  letter-spacing: 3px;
+  text-shadow: 0 0 10px rgba(240,200,68,.3);
 }
+.pomo-widget.running .pomo-time { text-shadow: 0 0 20px rgba(240,200,68,.6); }
 .pomo-phase {
   font-family: var(--font-pixel);
-  font-size: .4rem;
+  font-size: .45rem;
   color: var(--cyan);
-  margin-top: .3rem;
+  margin-top: .4rem;
+  letter-spacing: 2px;
 }
 .pomo-cycle-info {
   font-size: .9rem;
   color: var(--dim);
-  margin-top: .2rem;
+  margin-top: .3rem;
+}
+.pomo-subject-display {
+  font-family: var(--font-pixel);
+  font-size: .35rem;
+  color: var(--gold);
+  margin-top: .3rem;
+  opacity: .7;
 }
 .pomo-controls {
   display: flex;
-  gap: .5rem;
-  margin-top: .5rem;
+  gap: .6rem;
+  margin-top: .7rem;
 }
 .pomo-btn {
   font-family: var(--font-pixel);
   font-size: .38rem;
-  padding: 5px 12px;
+  padding: 6px 16px;
   border: 1px solid var(--border);
-  border-radius: 3px;
+  border-radius: 4px;
   cursor: pointer;
   transition: all .2s;
 }
 .pomo-btn.start { background: var(--green); color: #000; border-color: var(--green) }
 .pomo-btn.pause { background: var(--orange); color: #000; border-color: var(--orange) }
 .pomo-btn.stop { background: var(--red); color: #fff; border-color: var(--red) }
-.pomo-btn:hover { transform: translateY(-1px); filter: brightness(1.2) }
+.pomo-btn:hover { transform: translateY(-2px); filter: brightness(1.2); box-shadow: 0 4px 12px rgba(0,0,0,.3) }
 .pomo-config {
   display: flex;
-  gap: .5rem;
+  gap: .6rem;
   align-items: center;
   flex-wrap: wrap;
+  margin-top: .3rem;
 }
 .pomo-config label {
   font-family: var(--font-pixel);
@@ -491,14 +515,18 @@ body {
 .pomo-config select { width: auto }
 .pomo-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-  gap: .5rem;
-  margin-top: .8rem;
-  padding-top: .8rem;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .6rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
   border-top: 1px solid var(--border);
+  position:relative; z-index:1;
 }
 .pomo-stat {
   text-align: center;
+  padding: .4rem;
+  background: rgba(255,255,255,.02);
+  border-radius: 6px;
 }
 .pomo-stat-val {
   font-family: var(--font-pixel);
@@ -509,6 +537,68 @@ body {
   font-size: .8rem;
   color: var(--dim);
   margin-top: .15rem;
+}
+/* Floating Pomodoro Mini-Indicator */
+.pomo-float {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 10000;
+  display: none;
+  align-items: center;
+  gap: .5rem;
+  background: rgba(20,18,30,.95);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 8px 14px;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(240,200,68,.3);
+  backdrop-filter: blur(10px);
+  animation: floatPulse 3s ease-in-out infinite;
+}
+.pomo-float.visible { display: flex }
+.pomo-float-time {
+  font-family: var(--font-pixel);
+  font-size: .5rem;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+.pomo-float-phase {
+  font-family: var(--font-pixel);
+  font-size: .3rem;
+  color: var(--cyan);
+}
+.pomo-float-subject {
+  font-size: .75rem;
+  color: var(--dim);
+  max-width: 80px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pomo-float-hourglass {
+  width: 24px; height: 30px;
+}
+@keyframes floatPulse {
+  0%,100% { box-shadow: 0 4px 20px rgba(240,200,68,.3); }
+  50% { box-shadow: 0 4px 30px rgba(240,200,68,.6); }
+}
+/* Sand particle animation */
+@keyframes sandFall {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(6px); opacity: 0; }
+}
+@keyframes sandPile {
+  0%,100% { opacity: .6; }
+  50% { opacity: .9; }
+}
+.sand-particle {
+  animation: sandFall .6s linear infinite;
+}
+@keyframes hourglassTilt {
+  0%,100% { transform: rotate(0deg); }
+  25% { transform: rotate(.5deg); }
+  75% { transform: rotate(-.5deg); }
 }
 
 /* ── Notes panel ── */
@@ -1160,8 +1250,12 @@ body {
 .yt-link { display:flex; align-items:center; gap:.3rem; padding:.4rem .8rem; background:rgba(255,0,0,.08); border:1px solid rgba(255,0,0,.2); border-radius:8px; color:#ff4444; text-decoration:none; font-size:.85rem; font-family:var(--font-mono); transition:.2s }
 .yt-link:hover { background:rgba(255,0,0,.18); border-color:#ff4444; transform:translateY(-1px) }
 .yt-icon { font-size:1rem }
-.yt-placeholder { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.4rem; height:120px; background:rgba(255,255,255,.03); border:2px dashed var(--border); border-radius:8px; cursor:pointer; color:var(--dim); font-size:.85rem; transition:.2s }
-.yt-placeholder:hover { border-color:var(--gold); color:var(--text) }
+.yt-link { cursor:pointer }
+.yt-link.yt-active { background:rgba(255,0,0,.25)!important; border-color:#ff4444!important; color:#ff6666!important; box-shadow:0 0 8px rgba(255,0,0,.2) }
+.yt-external { background:rgba(255,255,255,.06)!important; border-color:var(--border)!important; color:var(--dim)!important }
+.yt-external:hover { color:var(--text)!important; border-color:var(--gold)!important }
+.yt-music-controls { display:flex; flex-direction:column; gap:.3rem }
+.yt-player-wrap { box-shadow: 0 4px 20px rgba(0,0,0,.5) }
 
 /* ── Run detail popup ── */
 .run-detail-overlay { position:fixed; inset:0; z-index:9998; background:rgba(0,0,0,.7); display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px) }
@@ -1286,23 +1380,59 @@ body {
     <button class="pomo-close" onclick="togglePomo()">&times;</button>
   </div>
   <div class="pomo-body">
-    <div class="pomo-hourglass">
+    <div class="pomo-hourglass" id="pomoHourglassWrap">
       <svg viewBox="0 0 80 100" id="pomoHourglass">
         <defs>
-          <clipPath id="topClip"><rect x="15" y="8" width="50" height="38" id="topSand"/></clipPath>
-          <clipPath id="botClip"><rect x="15" y="54" width="50" height="38" id="botSand"/></clipPath>
+          <linearGradient id="sandGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f0c844"/>
+            <stop offset="100%" stop-color="#c8a020"/>
+          </linearGradient>
+          <linearGradient id="frameGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f0c844"/>
+            <stop offset="50%" stop-color="#d4a830"/>
+            <stop offset="100%" stop-color="#f0c844"/>
+          </linearGradient>
+          <filter id="sandGlow">
+            <feGaussianBlur stdDeviation="1.5" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <clipPath id="topBulb"><path d="M14,8 L66,8 L66,10 C66,10 55,40 40,48 C25,40 14,10 14,10 Z"/></clipPath>
+          <clipPath id="botBulb"><path d="M14,92 L66,92 L66,90 C66,90 55,60 40,52 C25,60 14,90 14,90 Z"/></clipPath>
         </defs>
-        <path d="M12,5 L68,5 L68,10 C68,10 55,40 40,50 C25,40 12,10 12,10 Z" fill="none" stroke="#f0c844" stroke-width="2"/>
-        <path d="M12,95 L68,95 L68,90 C68,90 55,60 40,50 C25,60 12,90 12,90 Z" fill="none" stroke="#f0c844" stroke-width="2"/>
-        <rect x="15" y="8" width="50" height="38" fill="rgba(240,200,68,.3)" clip-path="url(#topClip)" id="topFill"/>
-        <rect x="15" y="54" width="50" height="0" fill="rgba(240,200,68,.3)" id="botFill"/>
-        <line x1="40" y1="48" x2="40" y2="52" stroke="#f0c844" stroke-width="1.5" id="sandStream" opacity="0"/>
+        <!-- Frame -->
+        <rect x="10" y="2" width="60" height="4" rx="2" fill="url(#frameGrad)" opacity=".9"/>
+        <rect x="10" y="94" width="60" height="4" rx="2" fill="url(#frameGrad)" opacity=".9"/>
+        <path d="M14,6 L66,6 C66,6 56,38 40,50 C24,38 14,6 14,6 Z" fill="none" stroke="url(#frameGrad)" stroke-width="1.5" opacity=".7"/>
+        <path d="M14,94 L66,94 C66,94 56,62 40,50 C24,62 14,94 14,94 Z" fill="none" stroke="url(#frameGrad)" stroke-width="1.5" opacity=".7"/>
+        <!-- Glass fill -->
+        <path d="M14,6 L66,6 C66,6 56,38 40,50 C24,38 14,6 14,6 Z" fill="rgba(240,200,68,.04)"/>
+        <path d="M14,94 L66,94 C66,94 56,62 40,50 C24,62 14,94 14,94 Z" fill="rgba(240,200,68,.04)"/>
+        <!-- Top sand -->
+        <rect x="14" y="8" width="52" height="38" fill="url(#sandGrad)" opacity=".5" clip-path="url(#topBulb)" id="topFill" filter="url(#sandGlow)"/>
+        <!-- Bottom sand -->
+        <rect x="14" y="54" width="52" height="0" fill="url(#sandGrad)" opacity=".6" clip-path="url(#botBulb)" id="botFill" filter="url(#sandGlow)"/>
+        <!-- Sand stream (animated) -->
+        <g id="sandStream" opacity="0">
+          <line x1="40" y1="48" x2="40" y2="52" stroke="#f0c844" stroke-width="1.5"/>
+          <circle cx="40" cy="49" r="1" fill="#f0c844" class="sand-particle" style="animation-delay:0s"/>
+          <circle cx="39" cy="50" r=".8" fill="#f0c844" class="sand-particle" style="animation-delay:.15s"/>
+          <circle cx="41" cy="50.5" r=".7" fill="#f0c844" class="sand-particle" style="animation-delay:.3s"/>
+          <circle cx="40" cy="51" r=".9" fill="#f0c844" class="sand-particle" style="animation-delay:.45s"/>
+        </g>
+        <!-- Sparkle effect when running -->
+        <g id="pomoSparkles" opacity="0">
+          <circle cx="25" cy="30" r=".6" fill="#fff" opacity=".6"><animate attributeName="opacity" values="0;.8;0" dur="2s" repeatCount="indefinite"/></circle>
+          <circle cx="55" cy="25" r=".5" fill="#fff" opacity=".4"><animate attributeName="opacity" values="0;.6;0" dur="1.8s" begin=".5s" repeatCount="indefinite"/></circle>
+          <circle cx="30" cy="70" r=".6" fill="#fff" opacity=".5"><animate attributeName="opacity" values="0;.7;0" dur="2.2s" begin="1s" repeatCount="indefinite"/></circle>
+          <circle cx="50" cy="80" r=".4" fill="#fff" opacity=".3"><animate attributeName="opacity" values="0;.5;0" dur="1.6s" begin=".3s" repeatCount="indefinite"/></circle>
+        </g>
       </svg>
     </div>
     <div class="pomo-timer">
       <div class="pomo-time" id="pomoTime">25:00</div>
       <div class="pomo-phase" id="pomoPhase">FOCO</div>
       <div class="pomo-cycle-info" id="pomoCycle">Ciclo 1/4</div>
+      <div class="pomo-subject-display" id="pomoSubjectDisplay"></div>
       <div class="pomo-controls">
         <button class="pomo-btn start" id="pomoStart" onclick="pomoAction('start')">&#9654; Iniciar</button>
         <button class="pomo-btn pause" id="pomoPause" onclick="pomoAction('pause')" style="display:none">&#10074;&#10074; Pausar</button>
@@ -1672,70 +1802,92 @@ body {
       </div>
     </section>
 
-    <!-- Outros Projetos -->
-    <section class="cat" style="margin-top:1.2rem">
-      <div class="cat-head" onclick="this.parentElement.querySelector('.other-projects').classList.toggle('collapsed')">
-        <span class="cat-emoji">&#128194;</span>
-        <span class="cat-name">Outros Projetos</span>
-        <span class="cat-desc">&mdash; pastas fora do my-life-automations</span>
-      </div>
-      <div class="other-projects">
-        <div class="project-scopes-grid">
-          <div class="project-scope-card" onclick="openProjectFolder('faculdade')">
-            <div class="scope-icon">&#127891;</div>
-            <div class="scope-name">Faculdade</div>
-            <div class="scope-items">eclipse-workspace, aulas_estrutura de dados, banco de dados, IdeaProjects</div>
-          </div>
-          <div class="project-scope-card" onclick="openProjectFolder('projetos')">
-            <div class="scope-icon">&#128187;</div>
-            <div class="scope-name">Projetos Pessoais</div>
-            <div class="scope-items">my-portfolio, angular, portfolio-api, manager-portfolio, parallax-clean</div>
-          </div>
-          <div class="project-scope-card" onclick="openProjectFolder('scripts')">
-            <div class="scope-icon">&#128221;</div>
-            <div class="scope-name">Scripts & Workflow</div>
-            <div class="scope-items">scripts, workflow, git-auto-backup</div>
-          </div>
-          <div class="project-scope-card" onclick="openProjectFolder('gamedev')">
-            <div class="scope-icon">&#127918;</div>
-            <div class="scope-name">GameDev</div>
-            <div class="scope-items">GameMakerProjects, RPG imagination</div>
-          </div>
-        </div>
-      </div>
-    </section>
+  </div>
+</div>
 
-    <!-- YouTube Music -->
-    <section class="cat" style="margin-top:.8rem">
-      <div class="cat-head">
-        <span class="cat-emoji">&#127925;</span>
-        <span class="cat-name">YouTube Music</span>
-        <span class="cat-desc">&mdash; suas playlists e musicas</span>
+<!-- Outros Projetos (FORA do my-life-automations) -->
+<div class="folder" id="f-projetos" style="margin-top:.8rem">
+  <div class="folder-head" onclick="toggle('f-projetos')">
+    <span class="folder-arrow">&#9660;</span>
+    <span class="folder-title">Outros Projetos</span>
+    <span class="folder-meta">pastas fora do my-life-automations</span>
+  </div>
+  <div class="folder-body">
+    <div class="project-scopes-grid" style="padding:.6rem">
+      <div class="project-scope-card" onclick="openProjectFolder('faculdade')">
+        <div class="scope-icon">&#127891;</div>
+        <div class="scope-name">Faculdade</div>
+        <div class="scope-items">eclipse-workspace, aulas_estrutura de dados, banco de dados, IdeaProjects</div>
       </div>
-      <div class="yt-music-panel">
+      <div class="project-scope-card" onclick="openProjectFolder('projetos')">
+        <div class="scope-icon">&#128187;</div>
+        <div class="scope-name">Projetos Pessoais</div>
+        <div class="scope-items">my-portfolio, angular, portfolio-api, manager-portfolio, parallax-clean</div>
+      </div>
+      <div class="project-scope-card" onclick="openProjectFolder('scripts')">
+        <div class="scope-icon">&#128221;</div>
+        <div class="scope-name">Scripts & Workflow</div>
+        <div class="scope-items">scripts, workflow, git-auto-backup</div>
+      </div>
+      <div class="project-scope-card" onclick="openProjectFolder('gamedev')">
+        <div class="scope-icon">&#127918;</div>
+        <div class="scope-name">GameDev</div>
+        <div class="scope-items">GameMakerProjects, RPG imagination</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- YouTube Music (embutido) -->
+<div class="folder" id="f-ytmusic" style="margin-top:.8rem">
+  <div class="folder-head" onclick="toggle('f-ytmusic')">
+    <span class="folder-arrow">&#9660;</span>
+    <span class="folder-title">YouTube Music</span>
+    <span class="folder-meta">suas playlists e musicas</span>
+  </div>
+  <div class="folder-body">
+    <div class="yt-music-panel">
+      <div class="yt-music-controls">
         <div class="yt-music-links">
-          <a href="https://music.youtube.com" target="_blank" rel="noopener" class="yt-link"><span class="yt-icon">&#127968;</span> Home</a>
-          <a href="https://music.youtube.com/library" target="_blank" rel="noopener" class="yt-link"><span class="yt-icon">&#128218;</span> Biblioteca</a>
-          <a href="https://music.youtube.com/liked" target="_blank" rel="noopener" class="yt-link"><span class="yt-icon">&#10084;</span> Curtidas</a>
-          <a href="https://music.youtube.com/history" target="_blank" rel="noopener" class="yt-link"><span class="yt-icon">&#128336;</span> Historico</a>
-          <a href="https://music.youtube.com/explore" target="_blank" rel="noopener" class="yt-link"><span class="yt-icon">&#128269;</span> Explorar</a>
+          <button class="yt-link yt-active" onclick="ytLoadCategory('lofi')" id="ytCatLofi"><span class="yt-icon">&#127925;</span> Lo-Fi</button>
+          <button class="yt-link" onclick="ytLoadCategory('study')" id="ytCatStudy"><span class="yt-icon">&#128218;</span> Estudo</button>
+          <button class="yt-link" onclick="ytLoadCategory('chill')" id="ytCatChill"><span class="yt-icon">&#127748;</span> Chill</button>
+          <button class="yt-link" onclick="ytLoadCategory('focus')" id="ytCatFocus"><span class="yt-icon">&#127919;</span> Foco</button>
+          <button class="yt-link" onclick="ytLoadCategory('jazz')" id="ytCatJazz"><span class="yt-icon">&#127927;</span> Jazz</button>
+          <button class="yt-link" onclick="ytLoadCategory('kpop')" id="ytCatKpop"><span class="yt-icon">&#127928;</span> K-Pop</button>
+          <button class="yt-link" onclick="ytLoadCategory('anime')" id="ytCatAnime"><span class="yt-icon">&#127916;</span> Anime</button>
+          <button class="yt-link yt-external" onclick="window.open('https://music.youtube.com','_blank')"><span class="yt-icon">&#128279;</span> YT Music</button>
         </div>
-        <div class="yt-music-embed">
-          <iframe id="ytMusicFrame" src="" style="width:100%;height:280px;border:none;border-radius:8px;display:none" allow="autoplay; encrypted-media"></iframe>
-          <div id="ytMusicPlaceholder" class="yt-placeholder" onclick="window.open('https://music.youtube.com','_blank')">
-            <span style="font-size:2rem">&#127925;</span>
-            <span>Clique para abrir YouTube Music</span>
-          </div>
+        <div class="yt-custom-url" style="display:flex;gap:.4rem;margin-top:.4rem;align-items:center">
+          <input type="text" id="ytCustomUrl" placeholder="Cole link do YouTube ou playlist ID..." style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:5px 10px;font-size:.85rem;font-family:var(--font-mono)">
+          <button class="yt-link" onclick="ytLoadCustom()" style="white-space:nowrap"><span class="yt-icon">&#9654;</span> Tocar</button>
         </div>
       </div>
-    </section>
+      <div class="yt-music-embed" style="margin-top:.6rem">
+        <div class="yt-player-wrap" style="position:relative;width:100%;padding-bottom:56.25%;border-radius:8px;overflow:hidden;background:#111">
+          <iframe id="ytPlayerFrame" src="https://www.youtube.com/embed/videoseries?list=RDCLAK5uy_mfut9V_o1n9nSYNfB3JOJ6fvJaYwQ8HFE&autoplay=0&loop=1" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+        </div>
+        <div class="yt-now-playing" style="display:flex;align-items:center;gap:.5rem;margin-top:.5rem;padding:.4rem .6rem;background:rgba(255,255,255,.03);border-radius:6px">
+          <span style="color:var(--red);font-size:.8rem;animation:floatPulse 2s infinite">&#9679;</span>
+          <span style="font-family:var(--font-pixel);font-size:.32rem;color:var(--gold)" id="ytNowPlaying">Tocando: Lo-Fi Mix</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
-    <!-- Ferramentas de IA -->
-    <section class="cat" style="margin-top:1.2rem">
+<!-- Ferramentas de IA -->
+<div class="folder" id="f-tools" style="margin-top:.8rem">
+  <div class="folder-head" onclick="toggle('f-tools')">
+    <span class="folder-arrow">&#9660;</span>
+    <span class="folder-title">Ferramentas</span>
+    <span class="folder-meta">IAs e IDEs de desenvolvimento</span>
+  </div>
+  <div class="folder-body">
+    <section class="cat">
       <div class="cat-head">
         <span class="cat-emoji">&#129302;</span>
         <span class="cat-name">Ferramentas de IA</span>
-        <span class="cat-desc">&mdash; acesso rapido as suas IAs</span>
       </div>
       <div class="ai-tools-grid">
         <div class="ai-tool-card" onclick="launchAI('claude')">
@@ -1775,13 +1927,10 @@ body {
         </div>
       </div>
     </section>
-
-    <!-- Ferramentas de Dev -->
-    <section class="cat" style="margin-top:.8rem">
+    <section class="cat" style="margin-top:.6rem">
       <div class="cat-head">
         <span class="cat-emoji">&#128187;</span>
         <span class="cat-name">Ferramentas de Dev</span>
-        <span class="cat-desc">&mdash; IDEs e editores</span>
       </div>
       <div class="ai-tools-grid">
         <div class="ai-tool-card" onclick="launchAI('vscode')">
@@ -1796,9 +1945,26 @@ body {
         </div>
       </div>
     </section>
-
   </div>
 </div>
+
+</div>
+
+<!-- Floating Pomodoro Mini-Indicator -->
+<div class="pomo-float" id="pomoFloat" onclick="togglePomo();window.scrollTo({top:document.getElementById('pomoWidget').offsetTop-80,behavior:'smooth'})">
+  <svg class="pomo-float-hourglass" viewBox="0 0 24 30">
+    <rect x="2" y="1" width="20" height="2" rx="1" fill="#f0c844"/>
+    <rect x="2" y="27" width="20" height="2" rx="1" fill="#f0c844"/>
+    <path d="M4,3 L20,3 C20,3 16,12 12,15 C8,12 4,3 4,3 Z" fill="rgba(240,200,68,.3)" stroke="#f0c844" stroke-width=".5"/>
+    <path d="M4,27 L20,27 C20,27 16,18 12,15 C8,18 4,27 4,27 Z" fill="rgba(240,200,68,.3)" stroke="#f0c844" stroke-width=".5"/>
+    <rect id="floatTopSand" x="5" y="4" width="14" height="10" fill="rgba(240,200,68,.5)" clip-path="url(#topBulb)"/>
+    <rect id="floatBotSand" x="5" y="17" width="14" height="0" fill="rgba(240,200,68,.6)"/>
+  </svg>
+  <div>
+    <div class="pomo-float-time" id="floatTime">25:00</div>
+    <div class="pomo-float-phase" id="floatPhase">FOCO</div>
+  </div>
+  <div class="pomo-float-subject" id="floatSubject"></div>
 </div>
 
 <!-- Confirm dialog -->
@@ -2432,6 +2598,40 @@ async function runCategory(catId, btn){
 }
 
 /* ── Project Graph (animated force-directed) ── */
+const YT_PLAYLISTS = {
+  lofi: {id:'RDCLAK5uy_mfut9V_o1n9nSYNfB3JOJ6fvJaYwQ8HFE', name:'Lo-Fi Mix'},
+  study: {id:'RDCLAK5uy_mkD-b8bHZ6_j5mBMU1RPGO_SOLcp3JLHc', name:'Study Beats'},
+  chill: {id:'RDCLAK5uy_m1LnZ0YWnOOhPLq12NqGWstIoP1gSKBo8', name:'Chill Vibes'},
+  focus: {id:'RDCLAK5uy_m9hbJID4jnY8r8sNVFb-OfYwDJ2MRJEE0', name:'Deep Focus'},
+  jazz: {id:'RDCLAK5uy_nMiVXkBXvbbmPSCGbpJla7kqnfD-bJWTzs', name:'Jazz & Coffee'},
+  kpop: {id:'RDCLAK5uy_l2gVFYeLsFwAOGN-ydDq8h3SjxXnXEzqM', name:'K-Pop Hits'},
+  anime: {id:'RDCLAK5uy_ndsWRvNLe-9HXFEHbCAJ4nOqMIlFNH0IA', name:'Anime OST'}
+};
+function ytLoadCategory(cat){
+  const pl = YT_PLAYLISTS[cat];
+  if(!pl) return;
+  document.querySelectorAll('.yt-music-links .yt-link').forEach(b=>b.classList.remove('yt-active'));
+  const btn = document.getElementById('ytCat'+cat.charAt(0).toUpperCase()+cat.slice(1));
+  if(btn) btn.classList.add('yt-active');
+  const f = document.getElementById('ytPlayerFrame');
+  if(f) f.src = 'https://www.youtube.com/embed/videoseries?list='+pl.id+'&autoplay=1&loop=1';
+  document.getElementById('ytNowPlaying').textContent = 'Tocando: '+pl.name;
+}
+function ytLoadCustom(){
+  const input = document.getElementById('ytCustomUrl').value.trim();
+  if(!input) return;
+  let src = '';
+  const listMatch = input.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+  const vidMatch = input.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]+)/);
+  if(listMatch) src = 'https://www.youtube.com/embed/videoseries?list='+listMatch[1]+'&autoplay=1';
+  else if(vidMatch) src = 'https://www.youtube.com/embed/'+vidMatch[1]+'?autoplay=1';
+  else src = 'https://www.youtube.com/embed/videoseries?list='+input+'&autoplay=1';
+  const f = document.getElementById('ytPlayerFrame');
+  if(f) f.src = src;
+  document.querySelectorAll('.yt-music-links .yt-link').forEach(b=>b.classList.remove('yt-active'));
+  document.getElementById('ytNowPlaying').textContent = 'Tocando: Custom';
+}
+
 function openProjectFolder(scope){
   const PATHS = {
     faculdade:'C:\\Users\\vitor',
@@ -2776,6 +2976,7 @@ function togglePomo(){
 }
 
 function pomoAction(act){
+  const widget = document.getElementById('pomoWidget');
   if(act==='start'){
     if(!POMO.running){
       POMO.workMin = parseInt(document.getElementById('pomoWork').value)||25;
@@ -2783,6 +2984,7 @@ function pomoAction(act){
       POMO.totalCycles = parseInt(document.getElementById('pomoCycles').value)||4;
       const sel = document.getElementById('pomoSubject');
       POMO.subject = sel.options[sel.selectedIndex]?.value||'geral';
+      POMO.subjectLabel = sel.options[sel.selectedIndex]?.textContent||'Geral';
       POMO.phase = 'focus';
       POMO.cycle = 1;
       POMO.timeLeft = POMO.workMin*60;
@@ -2791,16 +2993,21 @@ function pomoAction(act){
     } else if(POMO.paused){
       POMO.paused = false;
     }
+    widget.classList.add('running');
     document.getElementById('pomoStart').style.display='none';
     document.getElementById('pomoPause').style.display='';
     document.getElementById('pomoStop').style.display='';
     document.getElementById('pomoConfig').style.display='none';
+    document.getElementById('pomoFloat').classList.add('visible');
+    document.getElementById('pomoSparkles').setAttribute('opacity','1');
     if(!POMO.interval) POMO.interval = setInterval(pomoTick, 1000);
   } else if(act==='pause'){
     POMO.paused = true;
+    widget.classList.remove('running');
     document.getElementById('pomoPause').style.display='none';
     document.getElementById('pomoStart').style.display='';
     document.getElementById('pomoStart').textContent='▶ Retomar';
+    document.getElementById('pomoSparkles').setAttribute('opacity','0');
   } else if(act==='stop'){
     pomoEnd(true);
   }
@@ -2847,25 +3054,40 @@ function pomoEnd(manual){
     }
   }
   savePomoStats();
+  document.getElementById('pomoWidget').classList.remove('running');
+  document.getElementById('pomoFloat').classList.remove('visible');
+  document.getElementById('pomoSparkles').setAttribute('opacity','0');
   document.getElementById('pomoStart').style.display='';
   document.getElementById('pomoStart').textContent='▶ Iniciar';
   document.getElementById('pomoPause').style.display='none';
   document.getElementById('pomoStop').style.display='none';
   document.getElementById('pomoConfig').style.display='';
+  document.getElementById('pomoSubjectDisplay').textContent='';
   POMO.phase = 'focus';
   POMO.timeLeft = (parseInt(document.getElementById('pomoWork').value)||25)*60;
   POMO.cycle = 1;
   updatePomoDisplay();
+  updateHourglass();
   toast(manual?'Pomodoro encerrado':'Todos os ciclos concluidos!', manual?'err':'ok');
 }
 
 function updatePomoDisplay(){
   const m = Math.floor(POMO.timeLeft/60);
   const s = POMO.timeLeft%60;
-  document.getElementById('pomoTime').textContent = String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  const timeStr = String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  document.getElementById('pomoTime').textContent = timeStr;
   document.getElementById('pomoPhase').textContent = POMO.phase==='focus'?'FOCO':'PAUSA';
   document.getElementById('pomoPhase').style.color = POMO.phase==='focus'?'var(--cyan)':'var(--green)';
   document.getElementById('pomoCycle').textContent = 'Ciclo '+POMO.cycle+'/'+POMO.totalCycles;
+  if(POMO.running) document.getElementById('pomoSubjectDisplay').textContent = POMO.subjectLabel||'';
+  const ft = document.getElementById('floatTime');
+  const fp = document.getElementById('floatPhase');
+  const fs = document.getElementById('floatSubject');
+  if(ft) ft.textContent = timeStr;
+  if(fp){ fp.textContent = POMO.phase==='focus'?'FOCO':'PAUSA'; fp.style.color = POMO.phase==='focus'?'var(--cyan)':'var(--green)'; }
+  if(fs) fs.textContent = POMO.subjectLabel||'';
+  if(POMO.running) document.title = timeStr+' - '+(POMO.phase==='focus'?'Foco':'Pausa')+' | Painel Central';
+  else document.title = 'Painel Central';
 }
 
 function updateHourglass(){
@@ -2876,9 +3098,20 @@ function updateHourglass(){
   const topEl = document.getElementById('topFill');
   const botEl = document.getElementById('botFill');
   const stream = document.getElementById('sandStream');
-  if(topEl){ topEl.setAttribute('height', topH); topEl.setAttribute('y', 8+(38-topH)); }
-  if(botEl){ botEl.setAttribute('height', botH); botEl.setAttribute('y', 92-botH); }
-  if(stream) stream.setAttribute('opacity', POMO.running&&!POMO.paused?'1':'0');
+  if(topEl){
+    topEl.setAttribute('height', topH);
+    topEl.setAttribute('y', 8+(38-topH));
+    topEl.style.transition = 'all .8s ease-out';
+  }
+  if(botEl){
+    botEl.setAttribute('height', botH);
+    botEl.setAttribute('y', 92-botH);
+    botEl.style.transition = 'all .8s ease-out';
+  }
+  const isActive = POMO.running && !POMO.paused;
+  if(stream) stream.setAttribute('opacity', isActive?'1':'0');
+  const wrap = document.getElementById('pomoHourglassWrap');
+  if(wrap) wrap.style.animation = isActive ? 'hourglassTilt 4s ease-in-out infinite' : 'none';
 }
 
 async function loadPomoStats(){
