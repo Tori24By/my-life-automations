@@ -1251,10 +1251,6 @@ body {
 .yt-link:hover { background:rgba(255,0,0,.18); border-color:#ff4444; transform:translateY(-1px) }
 .yt-icon { font-size:1rem }
 .yt-link { cursor:pointer }
-.yt-link.yt-active { background:rgba(255,0,0,.25)!important; border-color:#ff4444!important; color:#ff6666!important; box-shadow:0 0 8px rgba(255,0,0,.2) }
-.yt-external { background:rgba(255,255,255,.06)!important; border-color:var(--border)!important; color:var(--dim)!important }
-.yt-external:hover { color:var(--text)!important; border-color:var(--gold)!important }
-.yt-music-controls { display:flex; flex-direction:column; gap:.3rem }
 .yt-player-wrap { box-shadow: 0 4px 20px rgba(0,0,0,.5) }
 
 /* ── Run detail popup ── */
@@ -1847,29 +1843,16 @@ body {
   </div>
   <div class="folder-body">
     <div class="yt-music-panel">
-      <div class="yt-music-controls">
-        <div class="yt-music-links">
-          <button class="yt-link yt-active" onclick="ytLoadCategory('lofi')" id="ytCatLofi"><span class="yt-icon">&#127925;</span> Lo-Fi</button>
-          <button class="yt-link" onclick="ytLoadCategory('study')" id="ytCatStudy"><span class="yt-icon">&#128218;</span> Estudo</button>
-          <button class="yt-link" onclick="ytLoadCategory('chill')" id="ytCatChill"><span class="yt-icon">&#127748;</span> Chill</button>
-          <button class="yt-link" onclick="ytLoadCategory('focus')" id="ytCatFocus"><span class="yt-icon">&#127919;</span> Foco</button>
-          <button class="yt-link" onclick="ytLoadCategory('jazz')" id="ytCatJazz"><span class="yt-icon">&#127927;</span> Jazz</button>
-          <button class="yt-link" onclick="ytLoadCategory('kpop')" id="ytCatKpop"><span class="yt-icon">&#127928;</span> K-Pop</button>
-          <button class="yt-link" onclick="ytLoadCategory('anime')" id="ytCatAnime"><span class="yt-icon">&#127916;</span> Anime</button>
-          <button class="yt-link yt-external" onclick="window.open('https://music.youtube.com','_blank')"><span class="yt-icon">&#128279;</span> YT Music</button>
-        </div>
-        <div class="yt-custom-url" style="display:flex;gap:.4rem;margin-top:.4rem;align-items:center">
-          <input type="text" id="ytCustomUrl" placeholder="Cole link do YouTube ou playlist ID..." style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:5px 10px;font-size:.85rem;font-family:var(--font-mono)">
-          <button class="yt-link" onclick="ytLoadCustom()" style="white-space:nowrap"><span class="yt-icon">&#9654;</span> Tocar</button>
-        </div>
+      <div class="yt-music-links">
+        <a href="https://music.youtube.com" target="_blank" rel="noopener" class="yt-link"><span class="yt-icon">&#127968;</span> Home</a>
+        <a href="https://music.youtube.com/library" target="_blank" rel="noopener" class="yt-link"><span class="yt-icon">&#128218;</span> Biblioteca</a>
+        <a href="https://music.youtube.com/liked" target="_blank" rel="noopener" class="yt-link"><span class="yt-icon">&#10084;</span> Curtidas</a>
+        <a href="https://music.youtube.com/history" target="_blank" rel="noopener" class="yt-link"><span class="yt-icon">&#128336;</span> Historico</a>
+        <a href="https://music.youtube.com/explore" target="_blank" rel="noopener" class="yt-link"><span class="yt-icon">&#128269;</span> Explorar</a>
       </div>
       <div class="yt-music-embed" style="margin-top:.6rem">
         <div class="yt-player-wrap" style="position:relative;width:100%;padding-bottom:56.25%;border-radius:8px;overflow:hidden;background:#111">
-          <iframe id="ytPlayerFrame" src="https://www.youtube.com/embed/videoseries?list=RDCLAK5uy_mfut9V_o1n9nSYNfB3JOJ6fvJaYwQ8HFE&autoplay=0&loop=1" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
-        </div>
-        <div class="yt-now-playing" style="display:flex;align-items:center;gap:.5rem;margin-top:.5rem;padding:.4rem .6rem;background:rgba(255,255,255,.03);border-radius:6px">
-          <span style="color:var(--red);font-size:.8rem;animation:floatPulse 2s infinite">&#9679;</span>
-          <span style="font-family:var(--font-pixel);font-size:.32rem;color:var(--gold)" id="ytNowPlaying">Tocando: Lo-Fi Mix</span>
+          <iframe id="ytPlayerFrame" src="https://www.youtube.com/embed/videoseries?list=PLofht4PTcKYnaH8w5olJCI-wUVxuoMHqM&autoplay=0" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
         </div>
       </div>
     </div>
