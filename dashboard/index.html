@@ -87,7 +87,7 @@ body {
 /* ── Stats grid ── */
 .stats {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: .6rem;
   margin-bottom: 1.25rem;
 }
@@ -562,17 +562,104 @@ body {
 ::-webkit-scrollbar-track { background: transparent }
 ::-webkit-scrollbar-thumb { background: rgba(240,200,68,.25); border-radius: 3px }
 
+/* ── Loading shimmer ── */
+.shimmer .stat-num, .shimmer .stat-sub {
+  background: linear-gradient(90deg, var(--bg3) 25%, var(--surface) 50%, var(--bg3) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  color: transparent !important;
+  border-radius: 3px;
+  display: inline-block;
+  min-width: 40px;
+}
+@keyframes shimmer { from{background-position:200% 0} to{background-position:-200% 0} }
+
+/* ── Clock & uptime ── */
+.header-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  font-size: .95rem;
+  color: var(--dim);
+  margin-top: .3rem;
+}
+
+/* ── Quick action on cards ── */
+.card-quick {
+  display: flex;
+  gap: .3rem;
+  margin-top: .4rem;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .2s, transform .2s;
+}
+.card:hover .card-quick { opacity: 1; transform: translateY(0) }
+.qbtn {
+  font-family: var(--font-pixel);
+  font-size: .35rem;
+  padding: 3px 7px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--dim);
+  cursor: pointer;
+  transition: all .15s;
+}
+.qbtn:hover { color: var(--gold); border-color: var(--gold); background: var(--gold-dim) }
+
+/* ── Confirm dialog ── */
+.confirm-bg {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.8);
+  z-index: 300;
+  justify-content: center;
+  align-items: center;
+}
+.confirm-bg.open { display: flex }
+.confirm-box {
+  background: var(--bg2);
+  border: 2px solid var(--red);
+  border-radius: 8px;
+  padding: 1.5rem;
+  max-width: 400px;
+  text-align: center;
+  animation: modal-enter .2s ease;
+}
+.confirm-box p { font-size: 1.1rem; margin-bottom: 1rem; line-height: 1.4 }
+.confirm-box .warn-icon { font-size: 2rem; margin-bottom: .5rem }
+.confirm-btns { display: flex; gap: .5rem; justify-content: center }
+
+/* ── Progress bar in modal ── */
+.m-progress {
+  height: 2px;
+  background: var(--bg);
+  border-radius: 1px;
+  overflow: hidden;
+  margin-bottom: .5rem;
+  display: none;
+}
+.m-progress.active { display: block }
+.m-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--cyan), var(--gold));
+  background-size: 200% 100%;
+  animation: progress-slide 1.5s linear infinite;
+  width: 100%;
+}
+@keyframes progress-slide { from{background-position:200% 0} to{background-position:-200% 0} }
+
 /* ── Responsive ── */
 @media (max-width: 700px) {
   .stats { grid-template-columns: repeat(2, 1fr) }
-  .stats .stat:last-child { grid-column: span 2 }
+  .stats .stat:nth-child(5), .stats .stat:nth-child(6) { grid-column: span 1 }
   .cards { grid-template-columns: 1fr }
   .info-grid { grid-template-columns: 1fr }
   .header h1 { font-size: .85rem }
 }
 @media (max-width: 450px) {
   .stats { grid-template-columns: 1fr }
-  .stats .stat:last-child { grid-column: span 1 }
 }
 </style>
 </head>
@@ -585,6 +672,11 @@ body {
 <div class="wrap">
 <header class="header">
   <h1>Painel Central</h1>
+  <div class="header-meta">
+    <span id="clock"></span>
+    <span>&middot;</span>
+    <span id="uptime">servidor: --</span>
+  </div>
   <div class="health-row" id="health">
     <div class="health-dot" id="h-dot"></div>
     <span id="h-text">verificando...</span>
@@ -592,7 +684,7 @@ body {
 </header>
 
 <!-- Stats -->
-<div class="stats" id="statsGrid">
+<div class="stats shimmer" id="statsGrid">
   <div class="stat" id="s-cpu">
     <div class="stat-label">CPU</div>
     <div class="stat-num" id="v-cpu">--</div>
@@ -628,6 +720,13 @@ body {
     <div class="stat-sub">arquivos na pasta</div>
     <div class="stat-bar" id="bar-dl" style="background:var(--blue);width:100%;opacity:.3"></div>
   </div>
+  <div class="stat" id="s-wifi">
+    <div class="stat-label">WiFi</div>
+    <div class="stat-num" id="v-wifi">--</div>
+    <div class="stat-sub" id="sub-wifi">aguardando</div>
+    <div class="ring-wrap"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="15.9"/><circle class="ring-fg" id="r-wifi" cx="18" cy="18" r="15.9" stroke="var(--cyan)" stroke-dasharray="100" stroke-dashoffset="100"/></svg></div>
+    <div class="stat-bar" id="bar-wifi"></div>
+  </div>
 </div>
 
 <!-- History ribbon -->
@@ -653,41 +752,45 @@ body {
         <span class="cat-desc">&mdash; limpo, rapido e organizado</span>
       </div>
       <div class="cards">
-        <div class="card" onclick="openModal('downloads-organizer')" style="--accent:var(--green)">
-          <div style="background:linear-gradient(90deg,var(--green),transparent)" class="card::before"></div>
+        <div class="card" onclick="openModal('downloads-organizer')" data-auto="downloads-organizer" style="--accent:var(--green)">
           <div class="card-led"></div>
           <div class="card-row"><div class="card-icon">&#128194;</div><div class="card-title">Downloads<br>Organizer</div></div>
           <div class="card-desc">Organiza downloads em 12 categorias. Watch mode e undo.</div>
           <div class="card-tags"><span class="tag tg">watch</span><span class="tag tg">undo</span><span class="tag tp">notify</span></div>
           <div class="card-last" id="last-downloads-organizer"></div>
+          <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('downloads-organizer','run')">Executar</button><button class="qbtn" onclick="event.stopPropagation();quickRun('downloads-organizer','dry-run')">Dry Run</button></div>
         </div>
-        <div class="card" onclick="openModal('duplicate-cleaner')" style="--accent:var(--pink)">
+        <div class="card" onclick="openModal('duplicate-cleaner')" data-auto="duplicate-cleaner" style="--accent:var(--pink)">
           <div class="card-led"></div>
           <div class="card-row"><div class="card-icon">&#128269;</div><div class="card-title">Duplicate<br>Cleaner</div></div>
           <div class="card-desc">Detecta duplicatas por SHA-256. Relatorio e purge seguro.</div>
           <div class="card-tags"><span class="tag tb">report</span><span class="tag to">SHA-256</span><span class="tag tp">notify</span></div>
           <div class="card-last" id="last-duplicate-cleaner"></div>
+          <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('duplicate-cleaner','run')">Executar</button><button class="qbtn" onclick="event.stopPropagation();quickRun('duplicate-cleaner','dry-run')">Dry Run</button></div>
         </div>
-        <div class="card" onclick="openModal('disk-space-sentinel')" style="--accent:var(--blue)">
+        <div class="card" onclick="openModal('disk-space-sentinel')" data-auto="disk-space-sentinel" style="--accent:var(--blue)">
           <div class="card-led"></div>
           <div class="card-row"><div class="card-icon">&#128190;</div><div class="card-title">Disk Space<br>Sentinel</div></div>
           <div class="card-desc">Monitora disco, top pastas e arquivos. Historico com tendencia.</div>
           <div class="card-tags"><span class="tag to">history</span><span class="tag tb">trend</span><span class="tag tp">alerta</span></div>
           <div class="card-last" id="last-disk-space-sentinel"></div>
+          <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('disk-space-sentinel','run')">Executar</button><button class="qbtn" onclick="event.stopPropagation();quickRun('disk-space-sentinel','history')">Historico</button></div>
         </div>
-        <div class="card" onclick="openModal('cache-cleaner')" style="--accent:var(--orange)">
+        <div class="card" onclick="openModal('cache-cleaner')" data-auto="cache-cleaner" style="--accent:var(--orange)">
           <div class="card-led"></div>
           <div class="card-row"><div class="card-icon">&#129529;</div><div class="card-title">Cache &amp; Temp<br>Cleaner</div></div>
           <div class="card-desc">Limpa caches de browsers, %TEMP% e thumbnails.</div>
           <div class="card-tags"><span class="tag to">scan</span><span class="tag tg">browsers</span><span class="tag tp">notify</span></div>
           <div class="card-last" id="last-cache-cleaner"></div>
+          <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('cache-cleaner','scan')">Scan</button><button class="qbtn" onclick="event.stopPropagation();quickRun('cache-cleaner','run')">Limpar</button></div>
         </div>
-        <div class="card" onclick="openModal('startup-optimizer')" style="--accent:var(--purple)">
+        <div class="card" onclick="openModal('startup-optimizer')" data-auto="startup-optimizer" style="--accent:var(--purple)">
           <div class="card-led"></div>
           <div class="card-row"><div class="card-icon">&#128640;</div><div class="card-title">Startup<br>Optimizer</div></div>
           <div class="card-desc">Audita startup do Windows. Classifica e gera relatorio.</div>
           <div class="card-tags"><span class="tag tb">report</span><span class="tag to">registry</span><span class="tag ty">classify</span></div>
           <div class="card-last" id="last-startup-optimizer"></div>
+          <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('startup-optimizer','run')">Executar</button><button class="qbtn" onclick="event.stopPropagation();quickRun('startup-optimizer','report')">Relatorio</button></div>
         </div>
       </div>
     </section>
@@ -700,26 +803,29 @@ body {
         <span class="cat-desc">&mdash; CPU, RAM, bateria e conexao</span>
       </div>
       <div class="cards">
-        <div class="card" onclick="openModal('process-sentinel')" style="--accent:var(--pink)">
+        <div class="card" onclick="openModal('process-sentinel')" data-auto="process-sentinel" style="--accent:var(--pink)">
           <div class="card-led"></div>
           <div class="card-row"><div class="card-icon">&#9889;</div><div class="card-title">Process<br>Sentinel</div></div>
           <div class="card-desc">Monitora CPU/RAM. Lista processos pesados com alertas.</div>
           <div class="card-tags"><span class="tag tb">report</span><span class="tag tp">alerta</span><span class="tag to">psutil</span></div>
           <div class="card-last" id="last-process-sentinel"></div>
+          <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('process-sentinel','run')">Executar</button><button class="qbtn" onclick="event.stopPropagation();quickRun('process-sentinel','report')">Relatorio</button></div>
         </div>
-        <div class="card" onclick="openModal('battery-monitor')" style="--accent:var(--green)">
+        <div class="card" onclick="openModal('battery-monitor')" data-auto="battery-monitor" style="--accent:var(--green)">
           <div class="card-led"></div>
           <div class="card-row"><div class="card-icon">&#128267;</div><div class="card-title">Battery<br>Monitor</div></div>
           <div class="card-desc">Rastreia saude da bateria, ciclos e habitos de carga.</div>
           <div class="card-tags"><span class="tag to">history</span><span class="tag tb">report</span><span class="tag ty">saude</span></div>
           <div class="card-last" id="last-battery-monitor"></div>
+          <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('battery-monitor','run')">Executar</button><button class="qbtn" onclick="event.stopPropagation();quickRun('battery-monitor','report')">Relatorio</button></div>
         </div>
-        <div class="card" onclick="openModal('wifi-monitor')" style="--accent:var(--blue)">
+        <div class="card" onclick="openModal('wifi-monitor')" data-auto="wifi-monitor" style="--accent:var(--blue)">
           <div class="card-led"></div>
           <div class="card-row"><div class="card-icon">&#128246;</div><div class="card-title">WiFi<br>Monitor</div></div>
           <div class="card-desc">Mede sinal, latencia e perda de pacotes. Detecta quedas.</div>
           <div class="card-tags"><span class="tag to">history</span><span class="tag tb">report</span><span class="tag tg">ping</span></div>
           <div class="card-last" id="last-wifi-monitor"></div>
+          <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('wifi-monitor','run')">Executar</button><button class="qbtn" onclick="event.stopPropagation();quickRun('wifi-monitor','report')">Relatorio</button></div>
         </div>
       </div>
     </section>
@@ -732,12 +838,13 @@ body {
         <span class="cat-desc">&mdash; backup e execucao em lote</span>
       </div>
       <div class="cards">
-        <div class="card" onclick="openModal('auto-backup')" style="--accent:var(--cyan)">
+        <div class="card" onclick="openModal('auto-backup')" data-auto="auto-backup" style="--accent:var(--cyan)">
           <div class="card-led"></div>
           <div class="card-row"><div class="card-icon">&#128188;</div><div class="card-title">Auto<br>Backup</div></div>
           <div class="card-desc">Backup incremental inteligente de Documents e Desktop.</div>
           <div class="card-tags"><span class="tag ty">incremental</span><span class="tag tb">report</span><span class="tag tp">notify</span></div>
           <div class="card-last" id="last-auto-backup"></div>
+          <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('auto-backup','dry-run')">Dry Run</button><button class="qbtn" onclick="event.stopPropagation();quickRun('auto-backup','run')">Executar</button></div>
         </div>
         <div class="card special" onclick="openModal('run-all')">
           <div class="card-led"></div>
@@ -753,6 +860,18 @@ body {
 </div>
 </div>
 
+<!-- Confirm dialog -->
+<div class="confirm-bg" id="confirmBg">
+  <div class="confirm-box">
+    <div class="warn-icon">&#9888;&#65039;</div>
+    <p id="confirmMsg"></p>
+    <div class="confirm-btns">
+      <button class="btn btn-g" id="confirmYes">Confirmar</button>
+      <button class="btn btn-o" id="confirmNo" onclick="closeConfirm()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal -->
 <div class="modal-bg" id="mBg" onclick="if(event.target===this)closeModal()">
   <div class="modal" id="mBox"></div>
@@ -761,6 +880,7 @@ body {
 <script>
 const API = location.origin;
 const CIRC = 2 * Math.PI * 15.9;
+const DESTRUCTIVE = {'purge':true};
 
 const META = {
   'downloads-organizer':{icon:'\u{1F4C2}',title:'Downloads Organizer',desc:'Organiza automaticamente os arquivos da pasta Downloads em 12 categorias (Docs, Images, Videos, Audio, Code, Archives, etc.). Suporta monitoramento em tempo real com watchdog e permite reverter a ultima organizacao.',presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'dry-run',label:'Dry Run',cls:'btn-o'},{id:'undo',label:'Undo',cls:'btn-p'}],info:[{t:'Categorias',v:'12 (Docs, Images, Videos, Audio, Code, Archives, Fonts, Data, 3D, Ebooks, Torrents, Others)'},{t:'Features',v:'Watch mode (tempo real), Undo (reverter), Manifesto JSON, Sufixos anti-sobrescrita'},{t:'Script',v:'downloads-organizer/organizer.py'},{t:'Deps',v:'watchdog (opcional, para --watch)'}]},
@@ -895,6 +1015,21 @@ async function loadStats(){
     }
     if(s.downloads) $('v-dl').textContent = s.downloads.file_count;
 
+    if(s.wifi){
+      $('v-wifi').textContent = s.wifi.signal+'%';
+      $('sub-wifi').textContent = s.wifi.ssid;
+      const wc = s.wifi.signal<40?'var(--red)':s.wifi.signal<65?'var(--orange)':'var(--green)';
+      setRing('r-wifi', s.wifi.signal);
+      $('r-wifi').style.stroke = wc;
+      $('v-wifi').style.color = wc;
+      setBar('bar-wifi', s.wifi.signal, wc);
+    } else {
+      $('v-wifi').textContent = 'N/A';
+      $('sub-wifi').textContent = 'sem wifi';
+    }
+
+    $('statsGrid').classList.remove('shimmer');
+
     if(s.disk_trend && s.disk_trend.length){
       const sp=$('spark-disk');
       sp.innerHTML='';
@@ -924,6 +1059,7 @@ async function loadHistory(){
     hist = await r.json();
     renderRibbon();
     renderLasts();
+    scrollRibbon();
   } catch(e){}
 }
 
@@ -941,6 +1077,14 @@ function renderRibbon(){
   });
 }
 
+function relTime(ts){
+  const diff = Math.floor((Date.now() - new Date(ts).getTime())/1000);
+  if(diff<60) return 'agora';
+  if(diff<3600) return Math.floor(diff/60)+'min atras';
+  if(diff<86400) return Math.floor(diff/3600)+'h atras';
+  return Math.floor(diff/86400)+'d atras';
+}
+
 function renderLasts(){
   const byName={};
   hist.forEach(h=>{ byName[h.name]=h });
@@ -949,8 +1093,13 @@ function renderLasts(){
     if(!el) return;
     const h=byName[name];
     const ok=h.returncode===0;
-    el.innerHTML='<span style="color:'+(ok?'var(--green)':'var(--red)') +'">'+(ok?'\u2713':'\u2717')+'</span> '+h.preset+' \u00b7 '+h.timestamp.slice(11,19);
+    el.innerHTML='<span style="color:'+(ok?'var(--green)':'var(--red)') +'">'+(ok?'\u2713':'\u2717')+'</span> '+h.preset+' \u00b7 '+relTime(h.timestamp);
   });
+}
+
+function scrollRibbon(){
+  const rib=$('histRib');
+  rib.scrollLeft = rib.scrollWidth;
 }
 
 /* ── Modal ── */
@@ -972,8 +1121,9 @@ function openModal(name){
     <div class="m-body">
       <div class="m-panel on" id="p-exec">
         <div class="m-actions" id="m-btns">
-          ${m.presets.map(p=>`<button class="btn ${p.cls}" onclick="runAuto('${name}','${p.id}',this)">${p.label}</button>`).join('')}
+          ${m.presets.map(p=>`<button class="btn ${p.cls}" onclick="safeRun('${name}','${p.id}',this)">${p.label}</button>`).join('')}
         </div>
+        <div class="m-progress" id="m-progress"><div class="m-progress-bar"></div></div>
         <div class="m-out" id="m-out">
           <button class="m-out-copy" onclick="copyOut()">copiar</button>
         </div>
@@ -1019,20 +1169,40 @@ function copyOut(){
   });
 }
 
+/* ── Confirm dialog ── */
+let confirmCb = null;
+function showConfirm(msg, cb){
+  $('confirmMsg').textContent = msg;
+  $('confirmBg').classList.add('open');
+  confirmCb = cb;
+  $('confirmYes').onclick = ()=>{ closeConfirm(); if(confirmCb) confirmCb() };
+}
+function closeConfirm(){ $('confirmBg').classList.remove('open'); confirmCb=null }
+
+function safeRun(name, preset, btn){
+  if(DESTRUCTIVE[preset]){
+    showConfirm('Tem certeza que deseja executar '+preset.toUpperCase()+'? Esta acao pode ser irreversivel.', ()=>runAuto(name,preset,btn));
+  } else {
+    runAuto(name,preset,btn);
+  }
+}
+
 async function runAuto(name,preset,btn){
   const btns=$('m-btns').querySelectorAll('.btn');
   btns.forEach(b=>b.disabled=true);
   const orig=btn.textContent;
   btn.textContent='...';
   btn.classList.add('busy');
+  const prog=$('m-progress');
+  if(prog){ prog.classList.add('active') }
   const out=$('m-out');
   out.className='m-out show';
-  out.querySelector('.m-out-copy').style.display='none';
   out.innerHTML='<button class="m-out-copy" onclick="copyOut()" style="display:none">copiar</button><div class="m-out-head"><span class="m-out-title">Output</span><span class="badge badge-wait">EXECUTANDO</span></div><pre>Iniciando '+name+' ('+preset+')...</pre>';
 
   try {
     const r = await fetch(API+'/api/run?name='+encodeURIComponent(name)+'&preset='+encodeURIComponent(preset));
     const d = await r.json();
+    if(prog) prog.classList.remove('active');
     if(d.error){
       lastOutput=d.error;
       out.innerHTML='<button class="m-out-copy" onclick="copyOut()">copiar</button><div class="m-out-head"><span class="m-out-title">Output</span><span class="badge badge-err">ERRO</span></div><pre>'+esc(d.error)+'</pre>';
@@ -1046,6 +1216,7 @@ async function runAuto(name,preset,btn){
       loadStats();
     }
   } catch(e){
+    if(prog) prog.classList.remove('active');
     lastOutput='Servidor offline';
     out.innerHTML='<button class="m-out-copy" onclick="copyOut()">copiar</button><div class="m-out-head"><span class="m-out-title">Output</span><span class="badge badge-err">OFFLINE</span></div><pre>Servidor offline. Inicie com:\npython dashboard/server.py</pre>';
     toast('Servidor offline','err');
@@ -1053,6 +1224,29 @@ async function runAuto(name,preset,btn){
   btn.textContent=orig;
   btn.classList.remove('busy');
   btns.forEach(b=>b.disabled=false);
+}
+
+/* ── Quick run from card ── */
+async function quickRun(name,preset){
+  if(DESTRUCTIVE[preset]){
+    showConfirm('Tem certeza que deseja executar '+preset.toUpperCase()+'?', ()=>doQuickRun(name,preset));
+  } else {
+    doQuickRun(name,preset);
+  }
+}
+async function doQuickRun(name,preset){
+  toast('Executando '+name+' ('+preset+')...','ok');
+  try {
+    const r = await fetch(API+'/api/run?name='+encodeURIComponent(name)+'&preset='+encodeURIComponent(preset));
+    const d = await r.json();
+    if(d.error) { toast(name+': '+d.error,'err'); return }
+    const ok=d.returncode===0;
+    toast(name+' ('+preset+'): '+(ok?'sucesso em '+d.elapsed_s+'s':'erro'),ok?'ok':'err');
+    loadHistory();
+    loadStats();
+  } catch(e){
+    toast('Servidor offline','err');
+  }
 }
 
 function toast(msg,type){
@@ -1072,20 +1266,65 @@ async function checkSrv(){
   el.className='srv-badge off'; el.textContent='OFFLINE';
 }
 
-/* ── Init ── */
-checkSrv(); loadStats(); loadHistory();
-setInterval(checkSrv, 15000);
-setInterval(loadStats, 8000);
-setInterval(loadHistory, 20000);
+/* ── Clock & Uptime ── */
+function updateClock(){
+  const now = new Date();
+  $('clock').textContent = now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+async function updateUptime(){
+  try {
+    const r = await fetch(API+'/api/uptime');
+    const d = await r.json();
+    $('uptime').textContent = 'servidor: '+d.formatted;
+  } catch(e){
+    $('uptime').textContent = 'servidor: offline';
+  }
+}
 
-/* Card accent glow */
-document.querySelectorAll('.card').forEach(c=>{
-  const accent = getComputedStyle(c).getPropertyValue('--accent').trim() || 'var(--gold)';
-  c.style.setProperty('--card-glow', accent);
-  c.querySelector('::before') || (c.style.cssText += `;--accent:${accent}`);
-  const before = document.createElement('style');
-  before.textContent = `.card[style*="${accent}"]::before{background:linear-gradient(90deg,${accent},transparent)}`;
+/* ── Visibility API: pause polling when tab hidden ── */
+let statsTimer, histTimer, srvTimer, clockTimer, uptimeTimer;
+function startPolling(){
+  stopPolling();
+  checkSrv(); loadStats(); loadHistory(); updateClock(); updateUptime();
+  srvTimer = setInterval(checkSrv, 15000);
+  statsTimer = setInterval(loadStats, 8000);
+  histTimer = setInterval(loadHistory, 20000);
+  clockTimer = setInterval(updateClock, 1000);
+  uptimeTimer = setInterval(updateUptime, 30000);
+}
+function stopPolling(){
+  [statsTimer, histTimer, srvTimer, clockTimer, uptimeTimer].forEach(t=>clearInterval(t));
+}
+document.addEventListener('visibilitychange', ()=>{
+  document.hidden ? stopPolling() : startPolling();
 });
+
+/* ── Keyboard shortcuts ── */
+const autoNames = Object.keys(META);
+document.addEventListener('keydown', e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
+  const n = parseInt(e.key);
+  if(n>=1 && n<=autoNames.length && !$('mBg').classList.contains('open')){
+    openModal(autoNames[n-1]);
+  }
+});
+
+/* ── Card accent glow (fixed) ── */
+(function fixAccentGlow(){
+  const style = document.createElement('style');
+  const rules = [];
+  document.querySelectorAll('.card[style*="--accent"]').forEach((c,i)=>{
+    const cls = 'ca-'+i;
+    c.classList.add(cls);
+    const accent = getComputedStyle(c).getPropertyValue('--accent').trim();
+    if(accent) rules.push(`.${cls}::before{background:linear-gradient(90deg,${accent},transparent)}`);
+  });
+  style.textContent = rules.join('\n');
+  document.head.appendChild(style);
+})();
+
+/* ── Init ── */
+startPolling();
 </script>
 </body>
 </html>

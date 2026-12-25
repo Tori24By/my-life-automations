@@ -21,6 +21,7 @@ from urllib.parse import urlparse, parse_qs
 ROOT = Path(__file__).resolve().parent.parent
 PYTHON = sys.executable
 HISTORY_FILE = ROOT / "dashboard" / "run_history.json"
+SERVER_START_TIME = time.time()
 
 AUTOMATIONS = {
     "downloads-organizer": {
@@ -150,6 +151,26 @@ def _get_system_stats():
     except Exception:
         stats["downloads"] = {"file_count": 0}
 
+    # WiFi signal
+    try:
+        result = subprocess.run(
+            ["netsh", "wlan", "show", "interfaces"],
+            capture_output=True, text=True, timeout=5,
+        )
+        output = result.stdout
+        import re
+        signal_match = re.search(r"[Ss]in(?:al|gnal)\s*:\s*(\d+)", output)
+        ssid_match = re.search(r"SSID\s*:\s*(.+)", output)
+        if signal_match:
+            stats["wifi"] = {
+                "signal": int(signal_match.group(1)),
+                "ssid": ssid_match.group(1).strip() if ssid_match else "WiFi",
+            }
+        else:
+            stats["wifi"] = None
+    except Exception:
+        stats["wifi"] = None
+
     # Disk history trend
     try:
         hist_csv = ROOT / "disk-space-sentinel" / "disk_history.csv"
@@ -179,6 +200,7 @@ class DashboardHandler(http.server.SimpleHTTPRequestHandler):
             "/api/list": lambda _: self._handle_list(),
             "/api/stats": lambda _: self._handle_stats(),
             "/api/history": lambda _: self._handle_history(),
+            "/api/uptime": lambda _: self._handle_uptime(),
         }
         handler = routes.get(parsed.path)
         if handler:
@@ -251,6 +273,15 @@ class DashboardHandler(http.server.SimpleHTTPRequestHandler):
 
     def _handle_history(self):
         self._json_response(200, _load_history())
+
+    def _handle_uptime(self):
+        elapsed = int(time.time() - SERVER_START_TIME)
+        h, rem = divmod(elapsed, 3600)
+        m, s = divmod(rem, 60)
+        self._json_response(200, {
+            "seconds": elapsed,
+            "formatted": f"{h}h {m:02d}m" if h else f"{m}m {s:02d}s",
+        })
 
     def _json_response(self, code, data):
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
