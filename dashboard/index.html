@@ -663,6 +663,9 @@ body {
 .ai-tool-icon { font-size: 1.8rem; margin-bottom: .3rem }
 .ai-tool-name { font-family: var(--font-pixel); font-size: .5rem; color: var(--text) }
 .ai-tool-desc { font-size: .65rem; color: var(--dim); margin-top: .15rem }
+.ai-tool-toggle { display:flex; gap:2px; margin-top:.35rem; justify-content:center }
+.ai-t-btn { font-family:var(--font-mono); font-size:.7rem; padding:1px 6px; border:1px solid var(--border); background:transparent; color:var(--dim); border-radius:3px; cursor:pointer; transition:.2s }
+.ai-t-btn:hover,.ai-t-btn.active { background:var(--gold-dim); color:var(--gold); border-color:var(--gold) }
 
 /* ── Cards grid ── */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .6rem }
@@ -1142,6 +1145,43 @@ body {
   animation: shimmer 1.5s infinite;
 }
 
+/* ── Other projects ── */
+.other-projects.collapsed { display:none }
+.project-scopes-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:.6rem; padding:.4rem 0 }
+.project-scope-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:.8rem; cursor:pointer; transition:.2s }
+.project-scope-card:hover { border-color:var(--gold); transform:translateY(-2px); box-shadow:0 4px 12px rgba(240,200,68,.12) }
+.scope-icon { font-size:1.5rem; margin-bottom:.3rem }
+.scope-name { font-family:var(--font-pixel); font-size:.6rem; color:var(--text); margin-bottom:.3rem }
+.scope-items { font-size:.75rem; color:var(--dim); line-height:1.4 }
+
+/* ── YouTube Music ── */
+.yt-music-panel { padding:.6rem }
+.yt-music-links { display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:.6rem }
+.yt-link { display:flex; align-items:center; gap:.3rem; padding:.4rem .8rem; background:rgba(255,0,0,.08); border:1px solid rgba(255,0,0,.2); border-radius:8px; color:#ff4444; text-decoration:none; font-size:.85rem; font-family:var(--font-mono); transition:.2s }
+.yt-link:hover { background:rgba(255,0,0,.18); border-color:#ff4444; transform:translateY(-1px) }
+.yt-icon { font-size:1rem }
+.yt-placeholder { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.4rem; height:120px; background:rgba(255,255,255,.03); border:2px dashed var(--border); border-radius:8px; cursor:pointer; color:var(--dim); font-size:.85rem; transition:.2s }
+.yt-placeholder:hover { border-color:var(--gold); color:var(--text) }
+
+/* ── Run detail popup ── */
+.run-detail-overlay { position:fixed; inset:0; z-index:9998; background:rgba(0,0,0,.7); display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px) }
+.run-detail-popup { background:var(--card); border:1px solid var(--border); border-radius:12px; width:90%; max-width:560px; max-height:80vh; overflow:auto; padding:1.2rem }
+.run-detail-head { display:flex; align-items:center; gap:.6rem; margin-bottom:.8rem }
+.run-detail-status { font-family:var(--font-pixel); font-size:.6rem; padding:3px 10px; border-radius:4px }
+.run-detail-status.ok { background:rgba(74,222,128,.2); color:#4ade80 }
+.run-detail-status.fail { background:rgba(248,113,113,.2); color:#f87171 }
+.run-detail-title { font-family:var(--font-pixel); font-size:.7rem; color:var(--text) }
+.run-detail-close { margin-left:auto; background:none; border:none; color:var(--dim); font-size:1.4rem; cursor:pointer }
+.run-detail-close:hover { color:var(--text) }
+.run-detail-meta { display:grid; grid-template-columns:1fr 1fr; gap:.4rem; font-size:.85rem; color:var(--dim); margin-bottom:.8rem }
+.run-detail-output-label { font-family:var(--font-pixel); font-size:.55rem; color:var(--gold); margin-bottom:.3rem }
+.run-detail-output { background:rgba(0,0,0,.4); border:1px solid var(--border); border-radius:6px; padding:.8rem; font-family:var(--font-mono); font-size:.8rem; color:var(--text); max-height:300px; overflow:auto; white-space:pre-wrap; word-break:break-all }
+
+/* ── Graph fullscreen ── */
+.graph-section.fullscreen { position:fixed; inset:0; z-index:9999; background:var(--bg); padding:1rem; display:flex; flex-direction:column }
+.graph-section.fullscreen .graph-body { flex:1; max-height:none!important; overflow:auto }
+.graph-section.fullscreen .graph-head { margin-bottom:.5rem }
+
 /* ── Responsive ── */
 @media (max-width: 700px) {
   .stats { grid-template-columns: repeat(2, 1fr) }
@@ -1272,7 +1312,42 @@ body {
         <label>Foco<input type="number" id="pomoWork" value="25" min="1" max="90">min</label>
         <label>Pausa<input type="number" id="pomoBreak" value="5" min="1" max="30">min</label>
         <label>Ciclos<input type="number" id="pomoCycles" value="4" min="1" max="12"></label>
-        <label>Assunto<input type="text" id="pomoSubject" value="" placeholder="geral" style="width:80px"></label>
+        <label>Assunto
+          <select id="pomoSubject" style="width:120px;font-family:var(--font-mono);font-size:.85rem;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:3px;padding:2px 4px">
+            <option value="geral">Geral</option>
+            <optgroup label="Dados">
+              <option value="banco-dados">Banco de Dados</option>
+              <option value="sql">SQL</option>
+              <option value="modelagem">Modelagem</option>
+            </optgroup>
+            <optgroup label="Backend">
+              <option value="java">Java</option>
+              <option value="python">Python</option>
+              <option value="nodejs">Node.js</option>
+              <option value="spring">Spring Boot</option>
+              <option value="api-rest">API REST</option>
+            </optgroup>
+            <optgroup label="Frontend">
+              <option value="angular">Angular</option>
+              <option value="html-css">HTML/CSS</option>
+              <option value="javascript">JavaScript</option>
+              <option value="react">React</option>
+            </optgroup>
+            <optgroup label="Infra &amp; DevOps">
+              <option value="linux">Linux</option>
+              <option value="redes">Redes</option>
+              <option value="docker">Docker</option>
+              <option value="git">Git</option>
+            </optgroup>
+            <optgroup label="Outros">
+              <option value="algoritmos">Algoritmos</option>
+              <option value="eng-software">Eng. Software</option>
+              <option value="ia">IA / ML</option>
+              <option value="seguranca">Seguranca</option>
+            </optgroup>
+          </select>
+          <button class="btn" style="font-size:.7rem;padding:1px 5px;margin-left:4px" onclick="addPomoSubject()" title="Adicionar assunto">+</button>
+        </label>
       </div>
     </div>
   </div>
@@ -1318,8 +1393,9 @@ body {
     <span class="graph-arrow">&#9660;</span>
     <span class="graph-title">Mapa de Projetos</span>
     <span class="folder-meta">grafo interativo</span>
+    <button class="btn btn-b" style="margin-left:auto;font-size:.7rem;padding:2px 8px" onclick="event.stopPropagation();toggleGraphFullscreen()">&#x26F6; Tela Cheia</button>
   </div>
-  <div class="graph-body">
+  <div class="graph-body" id="graphBody" style="overflow:auto;max-height:450px;cursor:grab">
     <canvas id="projectGraph"></canvas>
   </div>
 </div>
@@ -1529,7 +1605,7 @@ body {
         <button class="cat-run-btn" onclick="runCategory('estudo',this)">&#9654; Run All</button>
       </div>
       <div class="cards">
-        <div class="card" onclick="openModal('pomodoro-timer')" data-auto="pomodoro-timer" style="--accent:#fbbf24">
+        <div class="card" onclick="togglePomo()" data-auto="pomodoro-timer" style="--accent:#fbbf24">
           <div class="card-led"></div>
           <div class="card-row"><div class="card-icon">&#9202;</div><div class="card-title">Pomodoro<br>Timer</div></div>
           <div class="card-desc">Sessoes de foco com pausas, historico e relatorio por assunto.</div>
@@ -1596,6 +1672,64 @@ body {
       </div>
     </section>
 
+    <!-- Outros Projetos -->
+    <section class="cat" style="margin-top:1.2rem">
+      <div class="cat-head" onclick="this.parentElement.querySelector('.other-projects').classList.toggle('collapsed')">
+        <span class="cat-emoji">&#128194;</span>
+        <span class="cat-name">Outros Projetos</span>
+        <span class="cat-desc">&mdash; pastas fora do my-life-automations</span>
+      </div>
+      <div class="other-projects">
+        <div class="project-scopes-grid">
+          <div class="project-scope-card" onclick="openProjectFolder('faculdade')">
+            <div class="scope-icon">&#127891;</div>
+            <div class="scope-name">Faculdade</div>
+            <div class="scope-items">eclipse-workspace, aulas_estrutura de dados, banco de dados, IdeaProjects</div>
+          </div>
+          <div class="project-scope-card" onclick="openProjectFolder('projetos')">
+            <div class="scope-icon">&#128187;</div>
+            <div class="scope-name">Projetos Pessoais</div>
+            <div class="scope-items">my-portfolio, angular, portfolio-api, manager-portfolio, parallax-clean</div>
+          </div>
+          <div class="project-scope-card" onclick="openProjectFolder('scripts')">
+            <div class="scope-icon">&#128221;</div>
+            <div class="scope-name">Scripts & Workflow</div>
+            <div class="scope-items">scripts, workflow, git-auto-backup</div>
+          </div>
+          <div class="project-scope-card" onclick="openProjectFolder('gamedev')">
+            <div class="scope-icon">&#127918;</div>
+            <div class="scope-name">GameDev</div>
+            <div class="scope-items">GameMakerProjects, RPG imagination</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- YouTube Music -->
+    <section class="cat" style="margin-top:.8rem">
+      <div class="cat-head">
+        <span class="cat-emoji">&#127925;</span>
+        <span class="cat-name">YouTube Music</span>
+        <span class="cat-desc">&mdash; suas playlists e musicas</span>
+      </div>
+      <div class="yt-music-panel">
+        <div class="yt-music-links">
+          <a href="https://music.youtube.com" target="_blank" rel="noopener" class="yt-link"><span class="yt-icon">&#127968;</span> Home</a>
+          <a href="https://music.youtube.com/library" target="_blank" rel="noopener" class="yt-link"><span class="yt-icon">&#128218;</span> Biblioteca</a>
+          <a href="https://music.youtube.com/liked" target="_blank" rel="noopener" class="yt-link"><span class="yt-icon">&#10084;</span> Curtidas</a>
+          <a href="https://music.youtube.com/history" target="_blank" rel="noopener" class="yt-link"><span class="yt-icon">&#128336;</span> Historico</a>
+          <a href="https://music.youtube.com/explore" target="_blank" rel="noopener" class="yt-link"><span class="yt-icon">&#128269;</span> Explorar</a>
+        </div>
+        <div class="yt-music-embed">
+          <iframe id="ytMusicFrame" src="" style="width:100%;height:280px;border:none;border-radius:8px;display:none" allow="autoplay; encrypted-media"></iframe>
+          <div id="ytMusicPlaceholder" class="yt-placeholder" onclick="window.open('https://music.youtube.com','_blank')">
+            <span style="font-size:2rem">&#127925;</span>
+            <span>Clique para abrir YouTube Music</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Ferramentas de IA -->
     <section class="cat" style="margin-top:1.2rem">
       <div class="cat-head">
@@ -1608,31 +1742,57 @@ body {
           <div class="ai-tool-icon">&#129302;</div>
           <div class="ai-tool-name">Claude</div>
           <div class="ai-tool-desc">Anthropic</div>
+          <div class="ai-tool-toggle"><button class="ai-t-btn active" onclick="event.stopPropagation();launchAI('claude','exe')">App</button><button class="ai-t-btn" onclick="event.stopPropagation();launchAI('claude','web')">Web</button></div>
         </div>
         <div class="ai-tool-card" onclick="launchAI('windsurf')">
           <div class="ai-tool-icon">&#127754;</div>
           <div class="ai-tool-name">Windsurf</div>
           <div class="ai-tool-desc">AI IDE</div>
         </div>
-        <div class="ai-tool-card" onclick="launchAI('vscode')">
-          <div class="ai-tool-icon">&#128187;</div>
-          <div class="ai-tool-name">VS Code</div>
-          <div class="ai-tool-desc">Microsoft</div>
-        </div>
-        <div class="ai-tool-card" onclick="launchAI('notion')">
-          <div class="ai-tool-icon">&#128221;</div>
-          <div class="ai-tool-name">Notion</div>
-          <div class="ai-tool-desc">Notion AI</div>
-        </div>
         <div class="ai-tool-card" onclick="launchAI('chatgpt')">
           <div class="ai-tool-icon">&#128172;</div>
           <div class="ai-tool-name">ChatGPT</div>
           <div class="ai-tool-desc">OpenAI</div>
+          <div class="ai-tool-toggle"><button class="ai-t-btn active" onclick="event.stopPropagation();launchAI('chatgpt','web')">Web</button></div>
         </div>
         <div class="ai-tool-card" onclick="launchAI('gemini')">
           <div class="ai-tool-icon">&#10024;</div>
           <div class="ai-tool-name">Gemini</div>
           <div class="ai-tool-desc">Google</div>
+          <div class="ai-tool-toggle"><button class="ai-t-btn active" onclick="event.stopPropagation();launchAI('gemini','web')">Web</button></div>
+        </div>
+        <div class="ai-tool-card" onclick="launchAI('devin')">
+          <div class="ai-tool-icon">&#128736;</div>
+          <div class="ai-tool-name">Devin</div>
+          <div class="ai-tool-desc">Cognition</div>
+          <div class="ai-tool-toggle"><button class="ai-t-btn active" onclick="event.stopPropagation();launchAI('devin','web')">Web</button></div>
+        </div>
+        <div class="ai-tool-card" onclick="launchAI('notion')">
+          <div class="ai-tool-icon">&#128221;</div>
+          <div class="ai-tool-name">Notion</div>
+          <div class="ai-tool-desc">Notion AI</div>
+          <div class="ai-tool-toggle"><button class="ai-t-btn active" onclick="event.stopPropagation();launchAI('notion','exe')">App</button><button class="ai-t-btn" onclick="event.stopPropagation();launchAI('notion','web')">Web</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ferramentas de Dev -->
+    <section class="cat" style="margin-top:.8rem">
+      <div class="cat-head">
+        <span class="cat-emoji">&#128187;</span>
+        <span class="cat-name">Ferramentas de Dev</span>
+        <span class="cat-desc">&mdash; IDEs e editores</span>
+      </div>
+      <div class="ai-tools-grid">
+        <div class="ai-tool-card" onclick="launchAI('vscode')">
+          <div class="ai-tool-icon">&#128187;</div>
+          <div class="ai-tool-name">VS Code</div>
+          <div class="ai-tool-desc">Microsoft</div>
+        </div>
+        <div class="ai-tool-card" onclick="launchAI('antigravity')">
+          <div class="ai-tool-icon">&#128640;</div>
+          <div class="ai-tool-name">Antigravity</div>
+          <div class="ai-tool-desc">AI Dev Tool</div>
         </div>
       </div>
     </section>
@@ -1864,9 +2024,36 @@ function renderRibbon(){
   hist.slice(-60).forEach(h=>{
     const d=document.createElement('div');
     d.className='hist-dot '+(h.returncode===0?'ok':'fail');
+    d.style.cursor='pointer';
     d.innerHTML='<div class="hist-tip">'+esc(h.name)+' ('+h.preset+') '+h.timestamp.slice(11,19)+'</div>';
+    d.onclick=()=>showRunDetail(h);
     rib.appendChild(d);
   });
+}
+
+function showRunDetail(h){
+  const ok = h.returncode===0;
+  const dur = h.duration ? h.duration.toFixed(1)+'s' : 'N/A';
+  const output = h.output ? esc(h.output).replace(/\n/g,'<br>') : '<span style="color:var(--dim)">Sem output registrado</span>';
+  const html = `
+    <div class="run-detail-overlay" onclick="if(event.target===this)this.remove()">
+      <div class="run-detail-popup">
+        <div class="run-detail-head">
+          <span class="run-detail-status ${ok?'ok':'fail'}">${ok?'SUCESSO':'ERRO'}</span>
+          <span class="run-detail-title">${esc(h.name)}</span>
+          <button class="run-detail-close" onclick="this.closest('.run-detail-overlay').remove()">&times;</button>
+        </div>
+        <div class="run-detail-meta">
+          <div><strong>Preset:</strong> ${esc(h.preset)}</div>
+          <div><strong>Data/Hora:</strong> ${h.timestamp}</div>
+          <div><strong>Duracao:</strong> ${dur}</div>
+          <div><strong>Codigo de saida:</strong> ${h.returncode}</div>
+        </div>
+        <div class="run-detail-output-label">Output:</div>
+        <div class="run-detail-output">${output}</div>
+      </div>
+    </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
 }
 
 function relTime(ts){
@@ -2201,22 +2388,26 @@ document.addEventListener('keydown', e=>{
 });
 
 /* ── Run Category ── */
-function launchAI(tool){
-  const urls = {
-    claude: 'https://claude.ai',
-    chatgpt: 'https://chatgpt.com',
-    gemini: 'https://gemini.google.com',
+function launchAI(tool, mode){
+  const WEB = {
+    claude:'https://claude.ai', chatgpt:'https://chatgpt.com',
+    gemini:'https://gemini.google.com', devin:'https://app.devin.ai',
+    notion:'https://notion.so',
   };
-  const apps = {
-    windsurf: 'Windsurf',
-    vscode: 'Visual Studio Code',
-    notion: 'Notion',
+  const EXE = {
+    claude:'Claude', windsurf:'Windsurf', vscode:'Visual Studio Code',
+    notion:'Notion', antigravity:'Antigravity',
   };
-  if(urls[tool]){ window.open(urls[tool],'_blank'); return; }
-  fetch(API+'/api/launch?app='+encodeURIComponent(apps[tool]||tool))
-    .then(r=>r.json())
-    .then(d=>toast(d.ok?'Abrindo '+tool:'Erro ao abrir','ok'))
-    .catch(()=>toast('Servidor offline','err'));
+  if(mode==='web' && WEB[tool]){ window.open(WEB[tool],'_blank'); return; }
+  if(mode==='exe' || (!mode && EXE[tool])){
+    fetch(API+'/api/launch?app='+encodeURIComponent(EXE[tool]||tool))
+      .then(r=>r.json())
+      .then(d=>{ if(d.ok) toast('Abrindo '+tool,'ok'); else{ if(WEB[tool]) window.open(WEB[tool],'_blank'); else toast('App nao encontrado','err'); }})
+      .catch(()=>toast('Servidor offline','err'));
+    return;
+  }
+  if(WEB[tool]){ window.open(WEB[tool],'_blank'); return; }
+  toast('Ferramenta nao configurada','err');
 }
 
 async function runCategory(catId, btn){
@@ -2241,15 +2432,46 @@ async function runCategory(catId, btn){
 }
 
 /* ── Project Graph (animated force-directed) ── */
+function openProjectFolder(scope){
+  const PATHS = {
+    faculdade:'C:\\Users\\vitor',
+    projetos:'C:\\Users\\vitor\\projetos',
+    scripts:'C:\\Users\\vitor\\scripts',
+    gamedev:'C:\\Users\\vitor\\GameMakerProjects',
+  };
+  const path = PATHS[scope];
+  if(path){
+    fetch(API+'/api/launch?app='+encodeURIComponent('explorer '+path))
+      .then(r=>r.json())
+      .then(d=>toast(d.ok?'Abrindo pasta '+scope:'Erro','ok'))
+      .catch(()=>toast('Servidor offline','err'));
+  }
+}
+
+function toggleGraphFullscreen(){
+  const sect = document.getElementById('g-graph');
+  sect.classList.toggle('fullscreen');
+  const btn = sect.querySelector('.btn');
+  if(sect.classList.contains('fullscreen')){
+    btn.innerHTML='&#x2716; Fechar';
+    document.body.style.overflow='hidden';
+  } else {
+    btn.innerHTML='&#x26F6; Tela Cheia';
+    document.body.style.overflow='';
+  }
+  setTimeout(()=>window.dispatchEvent(new Event('resize')),50);
+}
+
 (function initGraph(){
   const canvas = document.getElementById('projectGraph');
   if(!canvas) return;
   const ctx = canvas.getContext('2d');
   let W, H;
   const COLORS = {
-    hub:'#f0c844', folder:'#60a5fa',
+    hub:'#f0c844', folder:'#60a5fa', scope:'#c084fc',
     eficiencia:'#4ade80', monitoramento:'#f472b6', seguranca:'#22d3ee',
-    disco:'#ff6b6b', ram:'#a29bfe', estudo:'#fbbf24', dev:'#60a5fa', passatempos:'#fd79a8'
+    disco:'#ff6b6b', ram:'#a29bfe', estudo:'#fbbf24', dev:'#60a5fa', passatempos:'#fd79a8',
+    faculdade:'#fb923c', projetos:'#34d399', scripts:'#38bdf8', gamedev:'#f43f5e'
   };
   const CHILDREN = {
     eficiencia:['downloads-organizer','duplicate-cleaner','disk-space-sentinel','cache-cleaner','startup-optimizer'],
@@ -2260,10 +2482,14 @@ async function runCategory(catId, btn){
     estudo:['pomodoro-timer','study-tracker'],
     dev:['git-stats','project-health'],
     passatempos:['anime-tracker'],
+    faculdade:['eclipse-workspace','aulas-ed','banco-de-dados','IdeaProjects'],
+    projetos:['my-portfolio','angular-apps','portfolio-api','manager-portfolio'],
+    scripts:['scripts-collection','workflow','git-auto-backup'],
+    gamedev:['RPG-imagination','TemplateProjects'],
   };
 
   let nodes = [
-    {id:'painel',label:'Painel Central',type:'hub',r:22,color:COLORS.hub,fixed:true},
+    {id:'painel',label:'Painel Central',type:'hub',r:24,color:COLORS.hub,fixed:true},
     {id:'my-life-automations',label:'my-life-automations',type:'folder',r:18,color:COLORS.folder},
     {id:'eficiencia',label:'Eficiencia',type:'cat',r:14,color:COLORS.eficiencia,expandable:true},
     {id:'monitoramento',label:'Monitoramento',type:'cat',r:14,color:COLORS.monitoramento,expandable:true},
@@ -2273,6 +2499,10 @@ async function runCategory(catId, btn){
     {id:'estudo',label:'Estudo',type:'cat',r:13,color:COLORS.estudo,expandable:true},
     {id:'dev',label:'Dev',type:'cat',r:12,color:COLORS.dev,expandable:true},
     {id:'passatempos',label:'Passatempos',type:'cat',r:13,color:COLORS.passatempos,expandable:true},
+    {id:'faculdade',label:'Faculdade',type:'scope',r:15,color:COLORS.faculdade,expandable:true},
+    {id:'projetos',label:'Projetos Pessoais',type:'scope',r:15,color:COLORS.projetos,expandable:true},
+    {id:'scripts',label:'Scripts & Workflow',type:'scope',r:14,color:COLORS.scripts,expandable:true},
+    {id:'gamedev',label:'GameDev',type:'scope',r:13,color:COLORS.gamedev,expandable:true},
   ];
   let edges = [
     ['painel','my-life-automations'],
@@ -2284,6 +2514,10 @@ async function runCategory(catId, btn){
     ['my-life-automations','estudo'],
     ['my-life-automations','dev'],
     ['my-life-automations','passatempos'],
+    ['painel','faculdade'],
+    ['painel','projetos'],
+    ['painel','scripts'],
+    ['painel','gamedev'],
   ];
   let byId = {};
   let expanded = {};
@@ -2310,8 +2544,9 @@ async function runCategory(catId, btn){
       CHILDREN[nodeId].forEach((childId,i) => {
         const angle = (i/(CHILDREN[nodeId].length))*Math.PI*2 - Math.PI/2;
         const m = META[childId];
+        const label = m ? m.title.split(' ')[0] : childId.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
         nodes.push({
-          id:childId, label: m?m.title.split(' ')[0]:childId,
+          id:childId, label: label.length>14?label.substring(0,12)+'..':label,
           type:'leaf', r:8, color:parent.color,
           parentCat:nodeId,
           x: parent.x + Math.cos(angle)*70,
@@ -2356,8 +2591,10 @@ async function runCategory(catId, btn){
   });
 
   function resize(){
+    const sect = document.getElementById('g-graph');
+    const isFull = sect && sect.classList.contains('fullscreen');
     const rect = canvas.parentElement.getBoundingClientRect();
-    W = rect.width; H = 400;
+    W = rect.width; H = isFull ? rect.height : 500;
     canvas.width = W * devicePixelRatio;
     canvas.height = H * devicePixelRatio;
     canvas.style.width = W+'px';
@@ -2476,32 +2713,40 @@ async function runCategory(catId, btn){
   const input = document.getElementById('searchInput');
   const results = document.getElementById('searchResults');
   if(!input) return;
-  const items = [];
-  for(const [k,v] of Object.entries(META)){
-    items.push({type:'auto',id:k,icon:v.icon,title:v.title,cat:''});
+
+  function buildItems(){
+    const items = [];
+    for(const [k,v] of Object.entries(META)){
+      items.push({type:'auto',id:k,icon:v.icon,title:v.title,desc:v.desc,cat:'Automacao',action:()=>openModal(k)});
+    }
+    const cats = ['Eficiencia da Maquina','Monitoramento & Saude','Seguranca & Backup','Limpeza de Disco','Limpeza de RAM','Estudo & Produtividade','Desenvolvimento','Passatempos & Entretenimento'];
+    cats.forEach(c=>items.push({type:'cat',id:c,icon:'📁',title:c,desc:'',cat:'Categoria',action:()=>{document.querySelector('.cat-name')&&document.querySelectorAll('.cat-name').forEach(el=>{if(el.textContent.includes(c.split(' ')[0]))el.scrollIntoView({behavior:'smooth',block:'start'})})}}));
+    const tools = [{n:'Claude',i:'🤖',a:()=>launchAI('claude')},{n:'Windsurf',i:'🌊',a:()=>launchAI('windsurf')},{n:'ChatGPT',i:'💬',a:()=>launchAI('chatgpt')},{n:'Gemini',i:'✨',a:()=>launchAI('gemini')},{n:'Devin',i:'🔨',a:()=>launchAI('devin')},{n:'VS Code',i:'💻',a:()=>launchAI('vscode')},{n:'Notion',i:'📝',a:()=>launchAI('notion')},{n:'Antigravity',i:'🚀',a:()=>launchAI('antigravity')}];
+    tools.forEach(t=>items.push({type:'tool',id:t.n,icon:t.i,title:t.n,desc:'',cat:'Ferramenta',action:t.a}));
+    items.push({type:'widget',id:'pomo',icon:'⏲',title:'Pomodoro Timer',desc:'',cat:'Widget',action:()=>togglePomo()});
+    items.push({type:'widget',id:'notes',icon:'📝',title:'Anotacoes',desc:'',cat:'Widget',action:()=>{document.getElementById('notesSection').classList.add('open');document.getElementById('noteInput').focus()}});
+    items.push({type:'widget',id:'links',icon:'📚',title:'Links de Estudo',desc:'',cat:'Widget',action:()=>document.getElementById('linksSection').classList.add('open')});
+    items.push({type:'widget',id:'graph',icon:'🗺',title:'Mapa de Projetos',desc:'',cat:'Widget',action:()=>{document.getElementById('g-graph').classList.remove('collapsed');document.getElementById('g-graph').scrollIntoView({behavior:'smooth'})}});
+    return items;
   }
+
   input.addEventListener('input', function(){
     const q = this.value.toLowerCase().trim();
     if(!q){ results.classList.remove('show'); return; }
     results.innerHTML = '';
-    const matched = items.filter(i => i.title.toLowerCase().includes(q) || i.id.includes(q));
-    // also search notes
+    const all = buildItems();
     const noteList = window._notes||[];
     noteList.forEach((n,idx) => {
-      if(n.text.toLowerCase().includes(q)){
-        matched.push({type:'note',id:idx,icon:'📝',title:n.text.substring(0,60),cat:'Nota'});
-      }
+      if(n.text.toLowerCase().includes(q))
+        all.push({type:'note',id:idx,icon:'📝',title:n.text.substring(0,60),desc:'',cat:'Nota',action:()=>{document.getElementById('notesSection').classList.add('open')}});
     });
-    if(!matched.length){ results.classList.remove('show'); return; }
-    matched.slice(0,10).forEach(m => {
+    const matched = all.filter(i => i.title.toLowerCase().includes(q) || (i.desc&&i.desc.toLowerCase().includes(q)) || i.id.toString().toLowerCase().includes(q));
+    if(!matched.length){ results.innerHTML='<div class="search-item" style="color:var(--dim)">Nenhum resultado</div>'; results.classList.add('show'); return; }
+    matched.slice(0,12).forEach(m => {
       const div = document.createElement('div');
       div.className = 'search-item';
-      div.innerHTML = `<span class="search-item-icon">${m.icon}</span><div><div class="search-item-title">${m.title}</div><div class="search-item-cat">${m.cat||m.type}</div></div>`;
-      div.onclick = () => {
-        if(m.type==='auto') openModal(m.id);
-        results.classList.remove('show');
-        input.value = '';
-      };
+      div.innerHTML = `<span class="search-item-icon">${m.icon}</span><div><div class="search-item-title">${esc(m.title)}</div><div class="search-item-cat">${m.cat}</div></div>`;
+      div.onclick = () => { m.action(); results.classList.remove('show'); input.value=''; };
       results.appendChild(div);
     });
     results.classList.add('show');
@@ -2511,8 +2756,7 @@ async function runCategory(catId, btn){
   });
   document.addEventListener('keydown', e => {
     if(e.key==='/' && !e.ctrlKey && !e.metaKey && document.activeElement.tagName!=='INPUT' && document.activeElement.tagName!=='TEXTAREA'){
-      e.preventDefault();
-      input.focus();
+      e.preventDefault(); input.focus();
     }
   });
 })();
@@ -2537,7 +2781,8 @@ function pomoAction(act){
       POMO.workMin = parseInt(document.getElementById('pomoWork').value)||25;
       POMO.breakMin = parseInt(document.getElementById('pomoBreak').value)||5;
       POMO.totalCycles = parseInt(document.getElementById('pomoCycles').value)||4;
-      POMO.subject = document.getElementById('pomoSubject').value||'geral';
+      const sel = document.getElementById('pomoSubject');
+      POMO.subject = sel.options[sel.selectedIndex]?.value||'geral';
       POMO.phase = 'focus';
       POMO.cycle = 1;
       POMO.timeLeft = POMO.workMin*60;
@@ -2661,6 +2906,18 @@ function renderPomoStats(){
   document.getElementById('psWeek').textContent = dW;
   document.getElementById('psMonth').textContent = dM;
   document.getElementById('psSessions').textContent = POMO.sessions.length;
+}
+
+function addPomoSubject(){
+  const name = prompt('Nome do novo assunto:');
+  if(!name) return;
+  const sel = document.getElementById('pomoSubject');
+  const opt = document.createElement('option');
+  opt.value = name.toLowerCase().replace(/\s+/g,'-');
+  opt.textContent = name;
+  sel.appendChild(opt);
+  sel.value = opt.value;
+  toast('Assunto "'+name+'" adicionado','ok');
 }
 
 async function savePomoStats(){

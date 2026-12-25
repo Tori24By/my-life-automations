@@ -54,6 +54,11 @@ CATEGORIES = {
     "passatempos": ["anime-tracker"],
 }
 
+APP_PATHS = {
+    "Antigravity": r"C:\Users\vitor\AppData\Local\Programs\antigravity\Antigravity.exe",
+    "Devin": r"C:\Users\vitor\AppData\Local\devin\cli\bin\devin.exe",
+}
+
 LIBRARY_PATH = Path(__file__).resolve().parent.parent.parent / "automation-library"
 NOTES_FILE = ROOT / "dashboard" / "notes.json"
 STUDY_LINKS_FILE = ROOT / "study-tracker" / "study_links.json"
@@ -322,8 +327,13 @@ class DashboardHandler(http.server.SimpleHTTPRequestHandler):
         if handler:
             try:
                 handler(parsed)
+            except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+                pass
             except Exception as e:
-                self._json_response(500, {"error": str(e)})
+                try:
+                    self._json_response(500, {"error": str(e)})
+                except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+                    pass
         else:
             super().do_GET()
 
@@ -354,12 +364,14 @@ class DashboardHandler(http.server.SimpleHTTPRequestHandler):
             )
             elapsed = round(time.time() - start_time, 2)
 
+            out_text = (result.stdout or result.stderr or "").strip()
             entry = {
                 "name": name,
                 "preset": preset,
                 "returncode": result.returncode,
                 "timestamp": datetime.now().isoformat(timespec="seconds"),
-                "elapsed_s": elapsed,
+                "duration": elapsed,
+                "output": out_text[-2000:] if len(out_text) > 2000 else out_text,
             }
             history = _load_history()
             history.append(entry)
@@ -523,9 +535,14 @@ class DashboardHandler(http.server.SimpleHTTPRequestHandler):
             self._json_response(400, {"error": "Missing app parameter"})
             return
         try:
-            os.startfile(app)
+            if app.startswith("explorer "):
+                subprocess.Popen(["explorer", app[9:]])
+            elif app in APP_PATHS:
+                os.startfile(APP_PATHS[app])
+            else:
+                os.startfile(app)
             self._json_response(200, {"ok": True, "app": app})
-        except OSError:
+        except (OSError, FileNotFoundError):
             self._json_response(404, {"error": f"Could not launch: {app}"})
 
     def _handle_uptime(self):
