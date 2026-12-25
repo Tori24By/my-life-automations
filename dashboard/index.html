@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Life Automations — Painel Central</title>
+<title>Painel Central</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
 
@@ -286,27 +286,98 @@ body::before {
 ::-webkit-scrollbar-track { background: var(--bg-dark); }
 ::-webkit-scrollbar-thumb { background: var(--border-pixel); border: 1px solid var(--bg-dark); }
 
+/* Folder wrapper */
+.folder {
+  margin-bottom: 2.5rem;
+  border: 3px solid var(--border-pixel);
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.3);
+  background: rgba(15,52,96,0.25);
+}
+
+.folder-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: var(--bg-card);
+  border-bottom: 3px solid var(--border-pixel);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s;
+}
+
+.folder-header:hover {
+  background: rgba(15,52,96,0.9);
+}
+
+.folder-icon {
+  font-size: 1.5rem;
+  transition: transform 0.2s;
+}
+
+.folder.collapsed .folder-icon {
+  transform: rotate(-90deg);
+}
+
+.folder-name {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.8rem;
+  color: var(--accent-gold);
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+}
+
+.folder-meta {
+  font-size: 1rem;
+  color: var(--text-dim);
+  margin-left: auto;
+}
+
+.folder-content {
+  padding: 1.5rem;
+}
+
+.folder.collapsed .folder-content {
+  display: none;
+}
+
+.folder .category {
+  margin-bottom: 2rem;
+}
+
+.folder .category:last-child {
+  margin-bottom: 0;
+}
+
 /* Responsive */
 @media (max-width: 600px) {
   .header h1 { font-size: 1rem; }
   .cards-grid { grid-template-columns: 1fr; }
   .category-title { font-size: 0.7rem; }
+  .folder-name { font-size: 0.6rem; }
 }
 </style>
 </head>
 <body>
 
 <header class="header">
-  <h1>My Life Automations</h1>
-  <div class="subtitle">Painel Central da Vitória</div>
+  <h1>Painel Central</h1>
   <div class="season-bar">
+    <span class="season-tag">1 pasta</span>
     <span class="season-tag">9 automações</span>
-    <span class="season-tag">3 categorias</span>
     <span class="season-tag">Python 3.13</span>
   </div>
 </header>
 
 <main class="main">
+
+  <!-- PASTA: my-life-automations -->
+  <div class="folder" id="folder-automations">
+    <div class="folder-header" onclick="toggleFolder('folder-automations')">
+      <span class="folder-icon">📁</span>
+      <span class="folder-name">my-life-automations</span>
+      <span class="folder-meta">9 automações · 3 categorias</span>
+    </div>
+    <div class="folder-content">
 
   <!-- CATEGORIA 1: Eficiência da Máquina -->
   <section class="category">
@@ -557,19 +628,26 @@ body::before {
     </div>
   </section>
 
+    </div><!-- /folder-content -->
+  </div><!-- /folder -->
+
 </main>
 
 <footer class="footer">
   <div class="footer-art">
     ╔══════════════════════════════╗<br>
-    ║&nbsp; &nbsp;my-life-automations v2.0 &nbsp; &nbsp;║<br>
+    ║&nbsp; &nbsp; &nbsp;painel central v2.0 &nbsp; &nbsp; &nbsp;║<br>
     ║&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;made with 💜 &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;║<br>
     ╚══════════════════════════════╝
   </div>
-  <p>Clique em qualquer card para ver os comandos</p>
+  <p>Clique nas pastas para expandir · nos cards para ver os comandos</p>
 </footer>
 
 <script>
+function toggleFolder(id) {
+  document.getElementById(id).classList.toggle('collapsed');
+}
+
 function toggleDetails(card) {
   const details = card.querySelector('.card-details');
   if (details) {
