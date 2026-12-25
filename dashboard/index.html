@@ -255,6 +255,62 @@ body {
 .cat-emoji { font-size: 1.1rem }
 .cat-name { font-family: var(--font-pixel); font-size: .6rem; color: var(--gold) }
 .cat-desc { font-size: .95rem; color: var(--dim); margin-left: .4rem }
+.cat-run-btn {
+  font-family: var(--font-pixel);
+  font-size: .38rem;
+  padding: 3px 8px;
+  border: 1px solid var(--gold);
+  border-radius: 3px;
+  background: var(--gold-dim);
+  color: var(--gold);
+  cursor: pointer;
+  margin-left: auto;
+  transition: all .2s;
+  white-space: nowrap;
+}
+.cat-run-btn:hover { background: rgba(240,200,68,.3); transform: translateY(-1px) }
+.cat-run-btn:disabled { opacity: .4; cursor: wait; transform: none }
+.cat-run-btn.busy { animation: btn-blink 1s ease-in-out infinite }
+
+/* ── Project Graph ── */
+.graph-section {
+  margin-bottom: 1.5rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg2);
+  overflow: hidden;
+}
+.graph-head {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .7rem 1rem;
+  background: var(--bg3);
+  cursor: pointer;
+  user-select: none;
+  transition: background .2s;
+}
+.graph-head:hover { background: var(--surface) }
+.graph-title {
+  font-family: var(--font-pixel);
+  font-size: .6rem;
+  color: var(--cyan);
+}
+.graph-body { padding: 0; position: relative; }
+.graph-section.collapsed .graph-body { display: none }
+.graph-arrow {
+  font-size: .7rem;
+  color: var(--cyan);
+  transition: transform .25s;
+}
+.graph-section.collapsed .graph-arrow { transform: rotate(-90deg) }
+#projectGraph {
+  width: 100%;
+  height: 400px;
+  display: block;
+  cursor: grab;
+}
+#projectGraph:active { cursor: grabbing }
 
 /* ── Cards grid ── */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .6rem }
@@ -819,12 +875,24 @@ body {
   <span class="hist-empty" id="histNone">nenhuma execucao ainda</span>
 </div>
 
+<!-- Project Graph -->
+<div class="graph-section" id="g-graph">
+  <div class="graph-head" onclick="document.getElementById('g-graph').classList.toggle('collapsed')">
+    <span class="graph-arrow">&#9660;</span>
+    <span class="graph-title">Mapa de Projetos</span>
+    <span class="folder-meta">grafo interativo</span>
+  </div>
+  <div class="graph-body">
+    <canvas id="projectGraph"></canvas>
+  </div>
+</div>
+
 <!-- Folder -->
 <div class="folder" id="f-auto">
   <div class="folder-head" onclick="toggle('f-auto')">
     <span class="folder-arrow">&#9660;</span>
     <span class="folder-title">my-life-automations</span>
-    <span class="folder-meta">15 automacoes &middot; 5 categorias</span>
+    <span class="folder-meta">20 automacoes &middot; 8 categorias</span>
   </div>
   <div class="folder-body">
 
@@ -834,6 +902,7 @@ body {
         <span class="cat-emoji">&#128421;</span>
         <span class="cat-name">Eficiencia da Maquina</span>
         <span class="cat-desc">&mdash; limpo, rapido e organizado</span>
+        <button class="cat-run-btn" onclick="runCategory('eficiencia',this)">&#9654; Run All</button>
       </div>
       <div class="cards">
         <div class="card" onclick="openModal('downloads-organizer')" data-auto="downloads-organizer" style="--accent:var(--green)">
@@ -885,6 +954,7 @@ body {
         <span class="cat-emoji">&#128200;</span>
         <span class="cat-name">Monitoramento &amp; Saude</span>
         <span class="cat-desc">&mdash; CPU, RAM, bateria e conexao</span>
+        <button class="cat-run-btn" onclick="runCategory('monitoramento',this)">&#9654; Run All</button>
       </div>
       <div class="cards">
         <div class="card" onclick="openModal('process-sentinel')" data-auto="process-sentinel" style="--accent:var(--pink)">
@@ -920,6 +990,7 @@ body {
         <span class="cat-emoji">&#128737;</span>
         <span class="cat-name">Seguranca &amp; Orquestrador</span>
         <span class="cat-desc">&mdash; backup e execucao em lote</span>
+        <button class="cat-run-btn" onclick="runCategory('seguranca',this)">&#9654; Run All</button>
       </div>
       <div class="cards">
         <div class="card" onclick="openModal('auto-backup')" data-auto="auto-backup" style="--accent:var(--cyan)">
@@ -946,6 +1017,7 @@ body {
         <span class="cat-emoji">&#128465;</span>
         <span class="cat-name">Limpeza de Disco</span>
         <span class="cat-desc">&mdash; encontre, limpe e libere espaco</span>
+        <button class="cat-run-btn" onclick="runCategory('disco',this)">&#9654; Run All</button>
       </div>
       <div class="cards">
         <div class="card" onclick="openModal('large-file-hunter')" data-auto="large-file-hunter" style="--accent:#ff6b6b">
@@ -981,6 +1053,7 @@ body {
         <span class="cat-emoji">&#129504;</span>
         <span class="cat-name">Limpeza de RAM</span>
         <span class="cat-desc">&mdash; libere memoria e otimize processos</span>
+        <button class="cat-run-btn" onclick="runCategory('ram',this)">&#9654; Run All</button>
       </div>
       <div class="cards">
         <div class="card" onclick="openModal('ram-liberator')" data-auto="ram-liberator" style="--accent:#ff8a5c">
@@ -1006,6 +1079,82 @@ body {
           <div class="card-tags"><span class="tag ty">chrome</span><span class="tag tb">edge</span><span class="tag tp">report</span></div>
           <div class="card-last" id="last-browser-memory-guard"></div>
           <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('browser-memory-guard','run')">Scan</button><button class="qbtn" onclick="event.stopPropagation();quickRun('browser-memory-guard','report')">Relatorio</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Estudo & Produtividade -->
+    <section class="cat">
+      <div class="cat-head">
+        <span class="cat-emoji">&#128218;</span>
+        <span class="cat-name">Estudo &amp; Produtividade</span>
+        <span class="cat-desc">&mdash; foco, disciplina e progresso academico</span>
+        <button class="cat-run-btn" onclick="runCategory('estudo',this)">&#9654; Run All</button>
+      </div>
+      <div class="cards">
+        <div class="card" onclick="openModal('pomodoro-timer')" data-auto="pomodoro-timer" style="--accent:#fbbf24">
+          <div class="card-led"></div>
+          <div class="card-row"><div class="card-icon">&#9202;</div><div class="card-title">Pomodoro<br>Timer</div></div>
+          <div class="card-desc">Sessoes de foco com pausas, historico e relatorio por assunto.</div>
+          <div class="card-tags"><span class="tag ty">25min</span><span class="tag tg">cycles</span><span class="tag tb">report</span></div>
+          <div class="card-last" id="last-pomodoro-timer"></div>
+          <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('pomodoro-timer','run')">Iniciar</button><button class="qbtn" onclick="event.stopPropagation();quickRun('pomodoro-timer','history')">Historico</button></div>
+        </div>
+        <div class="card" onclick="openModal('study-tracker')" data-auto="study-tracker" style="--accent:#f59e0b">
+          <div class="card-led"></div>
+          <div class="card-row"><div class="card-icon">&#128209;</div><div class="card-title">Study<br>Tracker</div></div>
+          <div class="card-desc">Registra e analisa tempo de estudo por disciplina. Redes, Prog, BD...</div>
+          <div class="card-tags"><span class="tag ty">log</span><span class="tag tg">summary</span><span class="tag tb">report</span></div>
+          <div class="card-last" id="last-study-tracker"></div>
+          <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('study-tracker','run')">Resumo</button><button class="qbtn" onclick="event.stopPropagation();quickRun('study-tracker','report')">Relatorio</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Desenvolvimento -->
+    <section class="cat">
+      <div class="cat-head">
+        <span class="cat-emoji">&#128187;</span>
+        <span class="cat-name">Desenvolvimento</span>
+        <span class="cat-desc">&mdash; Git, projetos e qualidade de codigo</span>
+        <button class="cat-run-btn" onclick="runCategory('dev',this)">&#9654; Run All</button>
+      </div>
+      <div class="cards">
+        <div class="card" onclick="openModal('git-stats')" data-auto="git-stats" style="--accent:#60a5fa">
+          <div class="card-led"></div>
+          <div class="card-row"><div class="card-icon">&#128202;</div><div class="card-title">Git<br>Stats</div></div>
+          <div class="card-desc">Analisa repositorios git: commits, linguagens e atividade.</div>
+          <div class="card-tags"><span class="tag tb">repos</span><span class="tag tg">commits</span><span class="tag tp">report</span></div>
+          <div class="card-last" id="last-git-stats"></div>
+          <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('git-stats','run')">Scan</button><button class="qbtn" onclick="event.stopPropagation();quickRun('git-stats','report')">Relatorio</button></div>
+        </div>
+        <div class="card" onclick="openModal('project-health')" data-auto="project-health" style="--accent:#34d399">
+          <div class="card-led"></div>
+          <div class="card-row"><div class="card-icon">&#129657;</div><div class="card-title">Project<br>Health</div></div>
+          <div class="card-desc">Audita estrutura de projetos: README, testes, .gitignore, deps.</div>
+          <div class="card-tags"><span class="tag tg">score</span><span class="tag ty">audit</span><span class="tag tb">report</span></div>
+          <div class="card-last" id="last-project-health"></div>
+          <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('project-health','run')">Auditar</button><button class="qbtn" onclick="event.stopPropagation();quickRun('project-health','report')">Relatorio</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Passatempos & Entretenimento -->
+    <section class="cat">
+      <div class="cat-head">
+        <span class="cat-emoji">&#127918;</span>
+        <span class="cat-name">Passatempos &amp; Entretenimento</span>
+        <span class="cat-desc">&mdash; animes, series, doramas e diversao</span>
+        <button class="cat-run-btn" onclick="runCategory('passatempos',this)">&#9654; Run All</button>
+      </div>
+      <div class="cards">
+        <div class="card" onclick="openModal('anime-tracker')" data-auto="anime-tracker" style="--accent:#fd79a8">
+          <div class="card-led"></div>
+          <div class="card-row"><div class="card-icon">&#127916;</div><div class="card-title">Anime &amp; Series<br>Tracker</div></div>
+          <div class="card-desc">Gerencia watchlist de animes, doramas e series com progresso e notas.</div>
+          <div class="card-tags"><span class="tag tp">anime</span><span class="tag tv">dorama</span><span class="tag tb">series</span><span class="tag ty">rating</span></div>
+          <div class="card-last" id="last-anime-tracker"></div>
+          <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('anime-tracker','run')">Lista</button><button class="qbtn" onclick="event.stopPropagation();quickRun('anime-tracker','report')">Relatorio</button></div>
         </div>
       </div>
     </section>
@@ -1053,6 +1202,11 @@ const META = {
   'ram-liberator':{icon:'\u{1F528}',title:'RAM Liberator',desc:'Identifica processos consumindo muita RAM, permite encerrar direto do painel. Flush de clipboard.',hasReport:true,presets:[{id:'run',label:'Scan Processos',cls:'btn-g'},{id:'flush',label:'Flush Clipboard',cls:'btn-o'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'}],info:[{t:'Threshold',v:'>500 MB por processo'},{t:'Protecao',v:'Processos do sistema protegidos'},{t:'Flush',v:'Limpa clipboard e working set'},{t:'Script',v:'ram-liberator/ram_liberator.py'}]},
   'service-optimizer':{icon:'\u2699',title:'Service Optimizer',desc:'Audita servicos do Windows rodando, classifica por impacto na RAM e identifica servicos seguros para desativar.',hasReport:true,presets:[{id:'run',label:'Auditar',cls:'btn-g'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'}],info:[{t:'Conhecidos',v:'14 servicos pesados mapeados'},{t:'Protecao',v:'Servicos criticos marcados'},{t:'Exemplos',v:'SysMain, WSearch, DiagTrack'},{t:'Script',v:'service-optimizer/service_optimizer.py'}]},
   'browser-memory-guard':{icon:'\u{1F310}',title:'Browser Memory Guard',desc:'Monitora consumo de RAM de cada browser (Chrome, Edge, Firefox), numero de processos/tabs e oferece reinicio seguro.',hasReport:true,presets:[{id:'run',label:'Scan',cls:'btn-g'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'}],info:[{t:'Browsers',v:'Chrome, Edge, Firefox, Brave, Opera'},{t:'Metricas',v:'RAM, CPU%, processos, tabs'},{t:'Reinicio',v:'Preserva abas abertas'},{t:'Script',v:'browser-memory-guard/browser_guard.py'}]},
+  'pomodoro-timer':{icon:'\u23F2',title:'Pomodoro Timer',desc:'Timer de foco com ciclos configuraveis, pausas e historico de sessoes por assunto.',hasReport:true,presets:[{id:'run',label:'Iniciar (dry)',cls:'btn-g'},{id:'history',label:'Historico',cls:'btn-b'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'}],info:[{t:'Padrao',v:'25min foco / 5min pausa / 4 ciclos'},{t:'Assuntos',v:'Configuravel (--subject)'},{t:'Historico',v:'CSV com todas as sessoes'},{t:'Script',v:'pomodoro-timer/pomodoro.py'}]},
+  'study-tracker':{icon:'\u{1F4D1}',title:'Study Tracker',desc:'Registra sessoes de estudo por disciplina (Redes, Prog, BD, SO, etc.) e gera relatorios de progresso.',hasReport:true,presets:[{id:'run',label:'Resumo',cls:'btn-g'},{id:'subjects',label:'Disciplinas',cls:'btn-o'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'}],info:[{t:'Disciplinas',v:'Redes, Prog, BD, SO, Eng Software, Math, Eletronica'},{t:'Log',v:'--log ASSUNTO MINUTOS'},{t:'Resumo',v:'Tempo total por disciplina com barras'},{t:'Script',v:'study-tracker/tracker.py'}]},
+  'git-stats':{icon:'\u{1F4CA}',title:'Git Stats',desc:'Varre pastas em busca de repositorios git e analisa commits, branches, linguagens e estado (dirty files).',hasReport:true,presets:[{id:'run',label:'Scan',cls:'btn-g'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'}],info:[{t:'Busca',v:'Recursiva ate --depth niveis'},{t:'Metricas',v:'Commits, branch, dirty files, linguagens'},{t:'Autores',v:'Shortlog de contribuidores'},{t:'Script',v:'git-stats/git_stats.py'}]},
+  'project-health':{icon:'\u{1FA79}',title:'Project Health',desc:'Audita a estrutura dos projetos verificando README, testes, .gitignore, deps, Dockerfile e mais.',hasReport:true,presets:[{id:'run',label:'Auditar',cls:'btn-g'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'}],info:[{t:'Checks',v:'10 itens: README, .gitignore, tests, deps, Docker...'},{t:'Score',v:'Percentual de conformidade'},{t:'Linhas',v:'Conta arquivos Python e linhas'},{t:'Script',v:'project-health/health_check.py'}]},
+  'anime-tracker':{icon:'\u{1F3AC}',title:'Anime & Series Tracker',desc:'Gerencia sua watchlist de animes, doramas e series com progresso por episodio, notas de 0-10 e status.',hasReport:true,presets:[{id:'run',label:'Lista',cls:'btn-g'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'}],info:[{t:'Categorias',v:'Anime, Dorama, Serie, Filme'},{t:'Status',v:'Assistindo, Completo, Pausado, Dropar, Planejado'},{t:'Rating',v:'0-10 por titulo'},{t:'Script',v:'anime-tracker/anime_tracker.py'}]},
 };
 
 let hist = [];
@@ -1567,6 +1721,150 @@ document.addEventListener('keydown', e=>{
     openModal(autoNames[n-1]);
   }
 });
+
+/* ── Run Category ── */
+async function runCategory(catId, btn){
+  const orig=btn.textContent;
+  btn.disabled=true;
+  btn.classList.add('busy');
+  btn.textContent='Executando...';
+  toast('Executando categoria '+catId+'...','ok');
+  try {
+    const r = await fetch(API+'/api/run-category?category='+encodeURIComponent(catId));
+    const d = await r.json();
+    const msg = catId+': '+d.success+'/'+d.total+' sucesso';
+    toast(msg, d.failed?'err':'ok');
+    loadHistory();
+    loadStats();
+  } catch(e){
+    toast('Servidor offline','err');
+  }
+  btn.textContent=orig;
+  btn.disabled=false;
+  btn.classList.remove('busy');
+}
+
+/* ── Project Graph (animated force-directed) ── */
+(function initGraph(){
+  const canvas = document.getElementById('projectGraph');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W, H;
+  const COLORS = {
+    hub:'#f0c844', folder:'#60a5fa', category:'#4ade80',
+    eficiencia:'#4ade80', monitoramento:'#f472b6', seguranca:'#22d3ee',
+    disco:'#ff6b6b', ram:'#a29bfe', estudo:'#fbbf24', dev:'#60a5fa', passatempos:'#fd79a8'
+  };
+
+  const nodes = [
+    {id:'painel',label:'Painel Central',type:'hub',r:22,color:COLORS.hub},
+    {id:'my-life-automations',label:'my-life-automations',type:'folder',r:18,color:COLORS.folder},
+    {id:'eficiencia',label:'Eficiencia',type:'cat',r:14,color:COLORS.eficiencia},
+    {id:'monitoramento',label:'Monitoramento',type:'cat',r:14,color:COLORS.monitoramento},
+    {id:'seguranca',label:'Seguranca',type:'cat',r:12,color:COLORS.seguranca},
+    {id:'disco',label:'Limpeza Disco',type:'cat',r:14,color:COLORS.disco},
+    {id:'ram',label:'Limpeza RAM',type:'cat',r:14,color:COLORS.ram},
+    {id:'estudo',label:'Estudo',type:'cat',r:13,color:COLORS.estudo},
+    {id:'dev',label:'Dev',type:'cat',r:12,color:COLORS.dev},
+    {id:'passatempos',label:'Passatempos',type:'cat',r:13,color:COLORS.passatempos},
+  ];
+  const edges = [
+    ['painel','my-life-automations'],
+    ['my-life-automations','eficiencia'],
+    ['my-life-automations','monitoramento'],
+    ['my-life-automations','seguranca'],
+    ['my-life-automations','disco'],
+    ['my-life-automations','ram'],
+    ['my-life-automations','estudo'],
+    ['my-life-automations','dev'],
+    ['my-life-automations','passatempos'],
+  ];
+  const byId = {};
+  nodes.forEach(n => { byId[n.id]=n; n.vx=0; n.vy=0 });
+
+  function resize(){
+    const rect = canvas.parentElement.getBoundingClientRect();
+    W = rect.width; H = 400;
+    canvas.width = W * devicePixelRatio;
+    canvas.height = H * devicePixelRatio;
+    canvas.style.width = W+'px';
+    canvas.style.height = H+'px';
+    ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+    nodes.forEach(n => {
+      if(!n.x) { n.x = W/2 + (Math.random()-.5)*200; n.y = H/2 + (Math.random()-.5)*150; }
+    });
+  }
+
+  function simulate(){
+    const k = .01, rep = 3000, damp = .92;
+    nodes.forEach(a => {
+      nodes.forEach(b => {
+        if(a===b) return;
+        let dx=b.x-a.x, dy=b.y-a.y;
+        let d=Math.sqrt(dx*dx+dy*dy)||1;
+        let f=-rep/(d*d);
+        a.vx+=f*dx/d; a.vy+=f*dy/d;
+      });
+    });
+    edges.forEach(([a,b])=>{
+      const na=byId[a], nb=byId[b];
+      let dx=nb.x-na.x, dy=nb.y-na.y;
+      let d=Math.sqrt(dx*dx+dy*dy)||1;
+      let f=k*(d-120);
+      na.vx+=f*dx/d; na.vy+=f*dy/d;
+      nb.vx-=f*dx/d; nb.vy-=f*dy/d;
+    });
+    nodes.forEach(n => {
+      let cx=W/2-n.x, cy=H/2-n.y;
+      n.vx+=cx*.002; n.vy+=cy*.002;
+      n.vx*=damp; n.vy*=damp;
+      n.x+=n.vx; n.y+=n.vy;
+      n.x=Math.max(n.r,Math.min(W-n.r,n.x));
+      n.y=Math.max(n.r,Math.min(H-n.r,n.y));
+    });
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const t = Date.now()/1000;
+    edges.forEach(([a,b])=>{
+      const na=byId[a], nb=byId[b];
+      ctx.beginPath();
+      ctx.moveTo(na.x,na.y); ctx.lineTo(nb.x,nb.y);
+      ctx.strokeStyle='rgba(240,200,68,.2)';
+      ctx.lineWidth=1.5;
+      ctx.stroke();
+      const mx=(na.x+nb.x)/2, my=(na.y+nb.y)/2;
+      const pulse = .4+.6*(.5+.5*Math.sin(t*2+na.x*.01));
+      ctx.beginPath(); ctx.arc(mx,my,2,0,6.28);
+      ctx.fillStyle=`rgba(240,200,68,${pulse})`;
+      ctx.fill();
+    });
+    nodes.forEach(n => {
+      const glow = .4+.6*(.5+.5*Math.sin(t*1.5+n.x*.02));
+      ctx.beginPath(); ctx.arc(n.x,n.y,n.r+4,0,6.28);
+      ctx.fillStyle=n.color.replace(')',`,${glow*.15})`).replace('rgb','rgba');
+      ctx.fill();
+      ctx.beginPath(); ctx.arc(n.x,n.y,n.r,0,6.28);
+      ctx.fillStyle=n.color.replace(')',',0.85)').replace('rgb','rgba');
+      if(!n.color.startsWith('rgba')) ctx.fillStyle=n.color;
+      ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.2)';
+      ctx.lineWidth=1;
+      ctx.stroke();
+      ctx.fillStyle='#fff';
+      ctx.font = (n.type==='hub'?'bold 9px':'8px')+' "Press Start 2P", monospace';
+      ctx.textAlign='center';
+      ctx.fillText(n.label, n.x, n.y+n.r+14);
+    });
+    simulate();
+    requestAnimationFrame(draw);
+  }
+
+  addEventListener('resize', resize);
+  resize();
+  draw();
+})();
 
 /* ── Card accent glow (fixed) ── */
 (function fixAccentGlow(){

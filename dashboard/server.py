@@ -36,7 +36,25 @@ REPORT_FILES = {
     "ram-liberator": "ram-liberator/ram_report.md",
     "service-optimizer": "service-optimizer/service_report.md",
     "browser-memory-guard": "browser-memory-guard/browser_report.md",
+    "pomodoro-timer": "pomodoro-timer/pomodoro_report.md",
+    "study-tracker": "study-tracker/study_report.md",
+    "git-stats": "git-stats/git_report.md",
+    "project-health": "project-health/health_report.md",
+    "anime-tracker": "anime-tracker/watchlist_report.md",
 }
+
+CATEGORIES = {
+    "eficiencia": ["downloads-organizer", "duplicate-cleaner", "disk-space-sentinel", "cache-cleaner", "startup-optimizer"],
+    "monitoramento": ["process-sentinel", "battery-monitor", "wifi-monitor"],
+    "seguranca": ["auto-backup"],
+    "disco": ["large-file-hunter", "windows-update-cleaner", "recycle-bin-manager"],
+    "ram": ["ram-liberator", "service-optimizer", "browser-memory-guard"],
+    "estudo": ["pomodoro-timer", "study-tracker"],
+    "dev": ["git-stats", "project-health"],
+    "passatempos": ["anime-tracker"],
+}
+
+LIBRARY_PATH = Path(__file__).resolve().parent.parent.parent / "automation-library"
 
 AUTOMATIONS = {
     "downloads-organizer": {
@@ -130,6 +148,43 @@ AUTOMATIONS = {
     "run-all": {
         "script": "run_all.py",
         "args_presets": {"run": [], "dry-run": ["--dry-run"]},
+    },
+    "pomodoro-timer": {
+        "script": "pomodoro-timer/pomodoro.py",
+        "args_presets": {
+            "run": ["--dry-run", "--cycles", "1"],
+            "history": ["--history"],
+            "report": ["--report"],
+        },
+    },
+    "study-tracker": {
+        "script": "study-tracker/tracker.py",
+        "args_presets": {
+            "run": ["--summary"],
+            "subjects": ["--subjects"],
+            "report": ["--report"],
+        },
+    },
+    "git-stats": {
+        "script": "git-stats/git_stats.py",
+        "args_presets": {
+            "run": ["--target", str(ROOT), "--quiet"],
+            "report": ["--target", str(ROOT), "--report"],
+        },
+    },
+    "project-health": {
+        "script": "project-health/health_check.py",
+        "args_presets": {
+            "run": [],
+            "report": ["--report"],
+        },
+    },
+    "anime-tracker": {
+        "script": "anime-tracker/anime_tracker.py",
+        "args_presets": {
+            "run": ["--list"],
+            "report": ["--report"],
+        },
     },
 }
 
@@ -248,11 +303,13 @@ class DashboardHandler(http.server.SimpleHTTPRequestHandler):
         parsed = urlparse(self.path)
         routes = {
             "/api/run": self._handle_run,
+            "/api/run-category": self._handle_run_category,
             "/api/list": lambda _: self._handle_list(),
             "/api/stats": lambda _: self._handle_stats(),
             "/api/history": lambda _: self._handle_history(),
             "/api/uptime": lambda _: self._handle_uptime(),
             "/api/report": self._handle_report,
+            "/api/catalog": lambda _: self._handle_catalog(),
         }
         handler = routes.get(parsed.path)
         if handler:
@@ -348,6 +405,59 @@ class DashboardHandler(http.server.SimpleHTTPRequestHandler):
             "size_bytes": stat.st_size,
             "exists": True,
         })
+
+    def _handle_run_category(self, parsed):
+        params = parse_qs(parsed.query)
+        cat_id = params.get("category", [None])[0]
+        if cat_id not in CATEGORIES:
+            self._json_response(400, {"error": f"Unknown category: {cat_id}"})
+            return
+        results = []
+        for name in CATEGORIES[cat_id]:
+            if name not in AUTOMATIONS:
+                continue
+            auto = AUTOMATIONS[name]
+            script = ROOT / auto["script"]
+            if not script.exists():
+                results.append({"name": name, "returncode": -1, "error": "Script not found"})
+                continue
+            preset = "report" if "report" in auto["args_presets"] else "run"
+            args = auto["args_presets"].get(preset, [])
+            cmd = [PYTHON, str(script)] + args
+            start_time = time.time()
+            try:
+                result = subprocess.run(cmd, capture_output=True, text=True, timeout=120, cwd=str(ROOT))
+                elapsed = round(time.time() - start_time, 2)
+                entry = {
+                    "name": name, "preset": preset,
+                    "returncode": result.returncode,
+                    "timestamp": datetime.now().isoformat(timespec="seconds"),
+                    "elapsed_s": elapsed,
+                }
+                history = _load_history()
+                history.append(entry)
+                _save_history(history)
+                results.append({**entry, "stdout_tail": (result.stdout or "")[-500:]})
+            except subprocess.TimeoutExpired:
+                results.append({"name": name, "returncode": -1, "error": "Timeout"})
+            except Exception as e:
+                results.append({"name": name, "returncode": -1, "error": str(e)})
+        ok = sum(1 for r in results if r.get("returncode") == 0)
+        self._json_response(200, {
+            "category": cat_id,
+            "total": len(results),
+            "success": ok,
+            "failed": len(results) - ok,
+            "results": results,
+        })
+
+    def _handle_catalog(self):
+        catalog_file = LIBRARY_PATH / "catalogo.json"
+        if catalog_file.exists():
+            data = json.loads(catalog_file.read_text(encoding="utf-8"))
+            self._json_response(200, data)
+        else:
+            self._json_response(404, {"error": "Catalogo nao encontrado"})
 
     def _handle_uptime(self):
         elapsed = int(time.time() - SERVER_START_TIME)
