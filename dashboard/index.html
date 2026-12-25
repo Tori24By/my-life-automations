@@ -650,6 +650,90 @@ body {
 }
 @keyframes progress-slide { from{background-position:200% 0} to{background-position:-200% 0} }
 
+/* ── Report viewer ── */
+.report-view {
+  max-height: 420px;
+  overflow-y: auto;
+  padding: .5rem;
+  scrollbar-width: thin;
+}
+.report-view h1, .report-view h2, .report-view h3 {
+  font-family: var(--font-pixel);
+  color: var(--gold);
+  margin: 1rem 0 .4rem;
+}
+.report-view h1 { font-size: .65rem }
+.report-view h2 { font-size: .55rem }
+.report-view h3 { font-size: .5rem }
+.report-view p { font-size: 1rem; color: var(--text); line-height: 1.5; margin-bottom: .5rem }
+.report-view strong { color: var(--gold) }
+.report-view code {
+  font-family: var(--font-mono);
+  background: rgba(0,0,0,.3);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1px 4px;
+  font-size: 1rem;
+  color: var(--cyan);
+}
+.report-view table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: .6rem 0;
+  font-size: .95rem;
+}
+.report-view th {
+  font-family: var(--font-pixel);
+  font-size: .4rem;
+  text-align: left;
+  padding: .4rem .5rem;
+  background: var(--bg3);
+  color: var(--gold);
+  border-bottom: 2px solid var(--border);
+}
+.report-view td {
+  padding: .35rem .5rem;
+  border-bottom: 1px solid rgba(240,200,68,.1);
+  color: var(--text);
+}
+.report-view tr:hover td { background: rgba(240,200,68,.04) }
+.report-view ul, .report-view ol { margin: .3rem 0 .5rem 1.2rem; color: var(--text) }
+.report-view li { margin-bottom: .2rem; line-height: 1.4 }
+.report-view hr { border: none; border-top: 1px solid var(--border); margin: .8rem 0 }
+.report-view blockquote {
+  border-left: 3px solid var(--gold);
+  padding-left: .7rem;
+  color: var(--dim);
+  margin: .5rem 0;
+  font-style: italic;
+}
+.report-meta {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin-bottom: .6rem;
+  padding-bottom: .4rem;
+  border-bottom: 1px solid var(--border);
+}
+.report-meta-item {
+  font-size: .9rem;
+  color: var(--dim);
+}
+.report-actions { display: flex; gap: .4rem; margin-left: auto }
+.report-empty {
+  text-align: center;
+  padding: 2rem;
+  color: var(--dim);
+}
+.report-empty-icon { font-size: 2rem; margin-bottom: .5rem }
+.report-empty p { font-size: 1rem }
+.report-loading {
+  text-align: center;
+  padding: 2rem;
+  color: var(--dim);
+  animation: shimmer 1.5s infinite;
+}
+
 /* ── Responsive ── */
 @media (max-width: 700px) {
   .stats { grid-template-columns: repeat(2, 1fr) }
@@ -884,14 +968,14 @@ const DESTRUCTIVE = {'purge':true};
 
 const META = {
   'downloads-organizer':{icon:'\u{1F4C2}',title:'Downloads Organizer',desc:'Organiza automaticamente os arquivos da pasta Downloads em 12 categorias (Docs, Images, Videos, Audio, Code, Archives, etc.). Suporta monitoramento em tempo real com watchdog e permite reverter a ultima organizacao.',presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'dry-run',label:'Dry Run',cls:'btn-o'},{id:'undo',label:'Undo',cls:'btn-p'}],info:[{t:'Categorias',v:'12 (Docs, Images, Videos, Audio, Code, Archives, Fonts, Data, 3D, Ebooks, Torrents, Others)'},{t:'Features',v:'Watch mode (tempo real), Undo (reverter), Manifesto JSON, Sufixos anti-sobrescrita'},{t:'Script',v:'downloads-organizer/organizer.py'},{t:'Deps',v:'watchdog (opcional, para --watch)'}]},
-  'duplicate-cleaner':{icon:'\u{1F50D}',title:'Duplicate Cleaner',desc:'Encontra arquivos duplicados usando SHA-256 com pre-filtro por tamanho. Move duplicatas e downloads orfaos para pasta _Review.',presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'dry-run',label:'Dry Run',cls:'btn-o'},{id:'report',label:'Relatorio',cls:'btn-b'},{id:'purge',label:'Purge',cls:'btn-p'}],info:[{t:'Algoritmo',v:'SHA-256 com pre-filtro por tamanho (pula arquivos unicos)'},{t:'Seguranca',v:'Move para _Review/, nunca apaga. Purge opcional.'},{t:'Script',v:'duplicate-cleaner/cleaner.py'},{t:'Relatorio',v:'cleanup_report.md com tabela de duplicatas e stats'}]},
+  'duplicate-cleaner':{icon:'\u{1F50D}',title:'Duplicate Cleaner',desc:'Encontra arquivos duplicados usando SHA-256 com pre-filtro por tamanho. Move duplicatas e downloads orfaos para pasta _Review.',hasReport:true,presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'dry-run',label:'Dry Run',cls:'btn-o'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'},{id:'purge',label:'Purge',cls:'btn-p'}],info:[{t:'Algoritmo',v:'SHA-256 com pre-filtro por tamanho (pula arquivos unicos)'},{t:'Seguranca',v:'Move para _Review/, nunca apaga. Purge opcional.'},{t:'Script',v:'duplicate-cleaner/cleaner.py'},{t:'Relatorio',v:'cleanup_report.md com tabela de duplicatas e stats'}]},
   'disk-space-sentinel':{icon:'\u{1F4BE}',title:'Disk Space Sentinel',desc:'Monitora espaco livre no disco C:, identifica maiores pastas e arquivos individuais, e mantem historico CSV para analise de tendencia.',presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'dry-run',label:'Dry Run',cls:'btn-o'},{id:'history',label:'Historico',cls:'btn-b'}],info:[{t:'Threshold',v:'Alerta quando espaco livre < 15%'},{t:'Analise',v:'Top subpastas + top arquivos por tamanho'},{t:'Historico',v:'CSV automatico com tendencia'},{t:'Script',v:'disk-space-sentinel/sentinel.py'}]},
   'cache-cleaner':{icon:'\u{1F9F9}',title:'Cache & Temp Cleaner',desc:'Limpa caches de Chrome, Edge e Firefox, arquivos temporarios do Windows (%TEMP%) e thumbnails do Explorer.',presets:[{id:'scan',label:'Scan',cls:'btn-o'},{id:'run',label:'Limpar',cls:'btn-g'},{id:'dry-run',label:'Dry Run',cls:'btn-o'}],info:[{t:'Browsers',v:'Chrome, Edge, Firefox (Cache, Code Cache, GPUCache)'},{t:'Sistema',v:'%TEMP% (arquivos > N dias), thumbnails'},{t:'Scan',v:'Mostra tamanho dos caches sem limpar'},{t:'Script',v:'cache-cleaner/cleaner_cache.py'}]},
-  'startup-optimizer':{icon:'\u{1F680}',title:'Startup Optimizer',desc:'Le itens de startup do registro do Windows (HKCU/HKLM Run) e pastas de inicializacao. Classifica cada item.',presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'report',label:'Relatorio',cls:'btn-b'}],info:[{t:'Fontes',v:'Registry HKCU/HKLM Run keys + Startup folders'},{t:'Classificacao',v:'Essencial, Desativavel, Avaliar'},{t:'Relatorio',v:'Markdown com tabela classificada'},{t:'Script',v:'startup-optimizer/startup_optimizer.py'}]},
-  'process-sentinel':{icon:'\u26A1',title:'Process Sentinel',desc:'Monitora uso de CPU e RAM do sistema via psutil. Lista os processos mais pesados e alerta quando recursos excedem thresholds.',presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'report',label:'Relatorio',cls:'btn-b'}],info:[{t:'Thresholds',v:'CPU > 80%, RAM > 85% (configuravel)'},{t:'Top Processos',v:'Ordenados por RAM ou CPU'},{t:'Dep',v:'psutil (obrigatorio)'},{t:'Script',v:'process-sentinel/process_sentinel.py'}]},
-  'battery-monitor':{icon:'\u{1F50B}',title:'Battery Monitor',desc:'Monitora saude da bateria via psutil e WMI. Rastreia percentual de saude, mantem historico CSV e alerta para problemas.',presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'report',label:'Relatorio',cls:'btn-b'},{id:'history',label:'Historico',cls:'btn-b'}],info:[{t:'Metricas',v:'Nivel %, saude %, plugado, tempo restante'},{t:'Alertas',v:'Bateria < 20%, saude < 50%, overcharging'},{t:'Historico',v:'CSV automatico por execucao'},{t:'Script',v:'battery-monitor/battery_monitor.py'}]},
-  'wifi-monitor':{icon:'\u{1F4F6}',title:'WiFi Monitor',desc:'Usa netsh wlan e ping para medir qualidade da conexao WiFi. Parsing bilingue (PT/EN) para compatibilidade com locales do Windows.',presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'report',label:'Relatorio',cls:'btn-b'},{id:'history',label:'Historico',cls:'btn-b'}],info:[{t:'Metricas',v:'Sinal %, latencia ms, perda de pacotes %'},{t:'Alertas',v:'Sinal < 50%, latencia > 100ms, perda > 10%'},{t:'Parsing',v:'Bilingue PT-BR/EN (regex adaptativo)'},{t:'Script',v:'wifi-monitor/wifi_monitor.py'}]},
-  'auto-backup':{icon:'\u{1F4BC}',title:'Auto Backup',desc:'Backup incremental comparando mtime. Ignora .git, __pycache__, node_modules, .venv e extensoes temporarias.',presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'dry-run',label:'Dry Run',cls:'btn-o'},{id:'report',label:'Relatorio',cls:'btn-b'}],info:[{t:'Padrao',v:'Documents + Desktop -> pasta de backup'},{t:'Smart',v:'Pula inalterados (mtime), ignora lixo'},{t:'Relatorio',v:'Lista de arquivos copiados com tamanhos'},{t:'Script',v:'auto-backup/auto_backup.py'}]},
+  'startup-optimizer':{icon:'\u{1F680}',title:'Startup Optimizer',desc:'Le itens de startup do registro do Windows (HKCU/HKLM Run) e pastas de inicializacao. Classifica cada item.',hasReport:true,presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'}],info:[{t:'Fontes',v:'Registry HKCU/HKLM Run keys + Startup folders'},{t:'Classificacao',v:'Essencial, Desativavel, Avaliar'},{t:'Relatorio',v:'Markdown com tabela classificada'},{t:'Script',v:'startup-optimizer/startup_optimizer.py'}]},
+  'process-sentinel':{icon:'\u26A1',title:'Process Sentinel',desc:'Monitora uso de CPU e RAM do sistema via psutil. Lista os processos mais pesados e alerta quando recursos excedem thresholds.',hasReport:true,presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'}],info:[{t:'Thresholds',v:'CPU > 80%, RAM > 85% (configuravel)'},{t:'Top Processos',v:'Ordenados por RAM ou CPU'},{t:'Dep',v:'psutil (obrigatorio)'},{t:'Script',v:'process-sentinel/process_sentinel.py'}]},
+  'battery-monitor':{icon:'\u{1F50B}',title:'Battery Monitor',desc:'Monitora saude da bateria via psutil e WMI. Rastreia percentual de saude, mantem historico CSV e alerta para problemas.',hasReport:true,presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'},{id:'history',label:'Historico',cls:'btn-b'}],info:[{t:'Metricas',v:'Nivel %, saude %, plugado, tempo restante'},{t:'Alertas',v:'Bateria < 20%, saude < 50%, overcharging'},{t:'Historico',v:'CSV automatico por execucao'},{t:'Script',v:'battery-monitor/battery_monitor.py'}]},
+  'wifi-monitor':{icon:'\u{1F4F6}',title:'WiFi Monitor',desc:'Usa netsh wlan e ping para medir qualidade da conexao WiFi. Parsing bilingue (PT/EN) para compatibilidade com locales do Windows.',hasReport:true,presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'},{id:'history',label:'Historico',cls:'btn-b'}],info:[{t:'Metricas',v:'Sinal %, latencia ms, perda de pacotes %'},{t:'Alertas',v:'Sinal < 50%, latencia > 100ms, perda > 10%'},{t:'Parsing',v:'Bilingue PT-BR/EN (regex adaptativo)'},{t:'Script',v:'wifi-monitor/wifi_monitor.py'}]},
+  'auto-backup':{icon:'\u{1F4BC}',title:'Auto Backup',desc:'Backup incremental comparando mtime. Ignora .git, __pycache__, node_modules, .venv e extensoes temporarias.',hasReport:true,presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'dry-run',label:'Dry Run',cls:'btn-o'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'}],info:[{t:'Padrao',v:'Documents + Desktop -> pasta de backup'},{t:'Smart',v:'Pula inalterados (mtime), ignora lixo'},{t:'Relatorio',v:'Lista de arquivos copiados com tamanhos'},{t:'Script',v:'auto-backup/auto_backup.py'}]},
   'run-all':{icon:'\u2B50',title:'Run All',desc:'Orquestrador que roda Downloads Organizer -> Duplicate Cleaner -> Disk Space Sentinel em sequencia com notificacao unica de resumo.',presets:[{id:'run',label:'Executar Tudo',cls:'btn-y'},{id:'dry-run',label:'Dry Run',cls:'btn-o'}],info:[{t:'Sequencia',v:'Organizer -> Cleaner -> Sentinel'},{t:'Config',v:'config.toml para personalizacao'},{t:'Notificacao',v:'Resumo unico ao final'},{t:'Script',v:'run_all.py'}]}
 };
 
@@ -1116,6 +1200,7 @@ function openModal(name){
     <div class="m-tabs">
       <div class="m-tab on" onclick="mTab(this,'p-exec')">Executar</div>
       <div class="m-tab" onclick="mTab(this,'p-info')">Detalhes</div>
+      ${m.hasReport?`<div class="m-tab" onclick="mTab(this,'p-report');loadReport('${name}')">Relatorio</div>`:''}
       <div class="m-tab" onclick="mTab(this,'p-hist')">Historico (${mHist.length})</div>
     </div>
     <div class="m-body">
@@ -1133,6 +1218,9 @@ function openModal(name){
           ${m.info.map(i=>`<div class="info-cell"><div class="info-cell-label">${i.t}</div><div class="info-cell-val">${i.v}</div></div>`).join('')}
         </div>
       </div>
+      ${m.hasReport?`<div class="m-panel" id="p-report">
+        <div class="report-loading">Carregando relatorio...</div>
+      </div>`:''}
       <div class="m-panel" id="p-hist">
         ${mHist.length?`<ul class="run-list">${mHist.map(h=>`
           <li class="run-row">
@@ -1178,6 +1266,101 @@ function showConfirm(msg, cb){
   $('confirmYes').onclick = ()=>{ closeConfirm(); if(confirmCb) confirmCb() };
 }
 function closeConfirm(){ $('confirmBg').classList.remove('open'); confirmCb=null }
+
+/* ── Markdown to HTML renderer ── */
+function mdToHtml(md){
+  const lines = md.split('\n');
+  const out = [];
+  let inTable = false, tableRows = [], tableHeader = [];
+  let inList = false, listItems = [];
+
+  function flushList(){ if(inList){ out.push('<ul>'+listItems.join('')+'</ul>'); listItems=[]; inList=false; } }
+  function flushTable(){
+    if(!inTable) return;
+    let h = '<thead><tr>'+tableHeader.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead>';
+    let b = '<tbody>'+tableRows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody>';
+    out.push('<table>'+h+b+'</table>');
+    tableRows=[]; tableHeader=[]; inTable=false;
+  }
+  function inline(s){
+    return s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>');
+  }
+
+  for(let i=0;i<lines.length;i++){
+    const L = lines[i];
+    // Table separator
+    if(inTable && /^\|[\s\-:|]+\|$/.test(L)) continue;
+    // Table row
+    if(/^\|.+\|$/.test(L)){
+      const cells = L.split('|').slice(1,-1).map(c=>inline(c.trim()));
+      if(!inTable){ flushList(); inTable=true; tableHeader=cells; }
+      else tableRows.push(cells);
+      continue;
+    }
+    flushTable();
+    if(/^#{1,3} /.test(L)){
+      flushList();
+      const lvl = L.match(/^(#+)/)[1].length;
+      out.push(`<h${lvl}>${inline(L.replace(/^#+\s*/,''))}</h${lvl}>`);
+    } else if(/^---$/.test(L)){
+      flushList(); out.push('<hr>');
+    } else if(/^> /.test(L)){
+      flushList(); out.push('<blockquote>'+inline(L.replace(/^> /,''))+'</blockquote>');
+    } else if(/^- /.test(L)){
+      inList=true; listItems.push('<li>'+inline(L.replace(/^- /,''))+'</li>');
+    } else if(L.trim()===''){
+      flushList(); out.push('');
+    } else {
+      flushList();
+      out.push('<p>'+inline(L)+'</p>');
+    }
+  }
+  flushList(); flushTable();
+  return out.join('\n');
+}
+
+let reportCache = {};
+function loadReport(name){
+  const panel = $('p-report');
+  if (!panel) return;
+  if (reportCache[name]) {
+    renderReport(panel, reportCache[name]);
+    return;
+  }
+  panel.innerHTML = '<div class="report-loading">Carregando relatorio...</div>';
+  fetch(`/api/report?name=${name}`)
+    .then(r => r.json())
+    .then(data => {
+      reportCache[name] = data;
+      renderReport(panel, data);
+    })
+    .catch(() => {
+      panel.innerHTML = '<div class="report-empty"><div class="report-empty-icon">!</div><p>Erro ao carregar relatorio.</p></div>';
+    });
+}
+
+function renderReport(panel, data){
+  if (!data.exists) {
+    panel.innerHTML = `
+      <div class="report-empty">
+        <div class="report-empty-icon">?</div>
+        <p>${data.error || 'Relatorio nao encontrado.'}</p>
+        <p style="font-size:.85rem;margin-top:.5rem">Clique em "Gerar Relatorio" na aba Executar para criar um.</p>
+      </div>`;
+    return;
+  }
+  const modified = data.modified ? relTime(data.modified) : '';
+  const sizeKb = data.size_bytes ? (data.size_bytes/1024).toFixed(1) + ' KB' : '';
+  panel.innerHTML = `
+    <div class="report-meta">
+      <span class="report-meta-item">${modified}</span>
+      <span class="report-meta-item">${sizeKb}</span>
+      <div class="report-actions">
+        <button class="btn btn-b" onclick="loadReport('${data.name}');reportCache['${data.name}']=null;toast('Relatorio recarregado','ok')">Atualizar</button>
+      </div>
+    </div>
+    <div class="report-view">${mdToHtml(data.content)}</div>`;
+}
 
 function safeRun(name, preset, btn){
   if(DESTRUCTIVE[preset]){

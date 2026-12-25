@@ -23,6 +23,15 @@ PYTHON = sys.executable
 HISTORY_FILE = ROOT / "dashboard" / "run_history.json"
 SERVER_START_TIME = time.time()
 
+REPORT_FILES = {
+    "duplicate-cleaner": "duplicate-cleaner/cleanup_report.md",
+    "startup-optimizer": "startup-optimizer/startup_report.md",
+    "process-sentinel": "process-sentinel/process_report.md",
+    "battery-monitor": "battery-monitor/battery_report.md",
+    "auto-backup": "auto-backup/backup_report.md",
+    "wifi-monitor": "wifi-monitor/wifi_report.md",
+}
+
 AUTOMATIONS = {
     "downloads-organizer": {
         "script": "downloads-organizer/organizer.py",
@@ -201,6 +210,7 @@ class DashboardHandler(http.server.SimpleHTTPRequestHandler):
             "/api/stats": lambda _: self._handle_stats(),
             "/api/history": lambda _: self._handle_history(),
             "/api/uptime": lambda _: self._handle_uptime(),
+            "/api/report": self._handle_report,
         }
         handler = routes.get(parsed.path)
         if handler:
@@ -273,6 +283,29 @@ class DashboardHandler(http.server.SimpleHTTPRequestHandler):
 
     def _handle_history(self):
         self._json_response(200, _load_history())
+
+    def _handle_report(self, parsed):
+        params = parse_qs(parsed.query)
+        name = params.get("name", [None])[0]
+        if name not in REPORT_FILES:
+            self._json_response(400, {"error": f"No report for: {name}"})
+            return
+        report_path = ROOT / REPORT_FILES[name]
+        if not report_path.exists():
+            self._json_response(404, {
+                "error": "Relatorio nao encontrado. Execute a automacao com --report primeiro.",
+                "exists": False,
+            })
+            return
+        content = report_path.read_text(encoding="utf-8")
+        stat = report_path.stat()
+        self._json_response(200, {
+            "name": name,
+            "content": content,
+            "modified": datetime.fromtimestamp(stat.st_mtime).isoformat(timespec="seconds"),
+            "size_bytes": stat.st_size,
+            "exists": True,
+        })
 
     def _handle_uptime(self):
         elapsed = int(time.time() - SERVER_START_TIME)
