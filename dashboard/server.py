@@ -30,6 +30,12 @@ REPORT_FILES = {
     "battery-monitor": "battery-monitor/battery_report.md",
     "auto-backup": "auto-backup/backup_report.md",
     "wifi-monitor": "wifi-monitor/wifi_report.md",
+    "large-file-hunter": "large-file-hunter/hunter_report.md",
+    "windows-update-cleaner": "windows-update-cleaner/update_cleaner_report.md",
+    "recycle-bin-manager": "recycle-bin-manager/recycle_bin_report.md",
+    "ram-liberator": "ram-liberator/ram_report.md",
+    "service-optimizer": "service-optimizer/service_report.md",
+    "browser-memory-guard": "browser-memory-guard/browser_report.md",
 }
 
 AUTOMATIONS = {
@@ -83,6 +89,42 @@ AUTOMATIONS = {
         "script": "wifi-monitor/wifi_monitor.py",
         "args_presets": {
             "run": [], "report": ["--report"], "history": ["--history"],
+        },
+    },
+    "large-file-hunter": {
+        "script": "large-file-hunter/hunter.py",
+        "args_presets": {
+            "run": [], "report": ["--report"],
+        },
+    },
+    "windows-update-cleaner": {
+        "script": "windows-update-cleaner/update_cleaner.py",
+        "args_presets": {
+            "scan": ["--scan"], "run": [], "dry-run": ["--dry-run"], "report": ["--report"],
+        },
+    },
+    "recycle-bin-manager": {
+        "script": "recycle-bin-manager/recycle_bin.py",
+        "args_presets": {
+            "scan": ["--scan"], "empty": ["--empty"], "dry-run": ["--scan", "--dry-run"], "report": ["--report"],
+        },
+    },
+    "ram-liberator": {
+        "script": "ram-liberator/ram_liberator.py",
+        "args_presets": {
+            "run": [], "flush": ["--flush"], "report": ["--report"],
+        },
+    },
+    "service-optimizer": {
+        "script": "service-optimizer/service_optimizer.py",
+        "args_presets": {
+            "run": [], "report": ["--report"],
+        },
+    },
+    "browser-memory-guard": {
+        "script": "browser-memory-guard/browser_guard.py",
+        "args_presets": {
+            "run": [], "report": ["--report"],
         },
     },
     "run-all": {

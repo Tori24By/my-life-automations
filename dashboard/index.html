@@ -824,7 +824,7 @@ body {
   <div class="folder-head" onclick="toggle('f-auto')">
     <span class="folder-arrow">&#9660;</span>
     <span class="folder-title">my-life-automations</span>
-    <span class="folder-meta">9 automacoes &middot; 3 categorias</span>
+    <span class="folder-meta">15 automacoes &middot; 5 categorias</span>
   </div>
   <div class="folder-body">
 
@@ -940,6 +940,76 @@ body {
       </div>
     </section>
 
+    <!-- Limpeza de Disco -->
+    <section class="cat">
+      <div class="cat-head">
+        <span class="cat-emoji">&#128465;</span>
+        <span class="cat-name">Limpeza de Disco</span>
+        <span class="cat-desc">&mdash; encontre, limpe e libere espaco</span>
+      </div>
+      <div class="cards">
+        <div class="card" onclick="openModal('large-file-hunter')" data-auto="large-file-hunter" style="--accent:#ff6b6b">
+          <div class="card-led"></div>
+          <div class="card-row"><div class="card-icon">&#128270;</div><div class="card-title">Large File<br>Hunter</div></div>
+          <div class="card-desc">Varre pastas e lista os maiores arquivos com opcao de mover/deletar.</div>
+          <div class="card-tags"><span class="tag ty">top-20</span><span class="tag tb">report</span><span class="tag tg">treemap</span></div>
+          <div class="card-last" id="last-large-file-hunter"></div>
+          <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('large-file-hunter','run')">Scan</button><button class="qbtn" onclick="event.stopPropagation();quickRun('large-file-hunter','report')">Relatorio</button></div>
+        </div>
+        <div class="card" onclick="openModal('windows-update-cleaner')" data-auto="windows-update-cleaner" style="--accent:#4ecdc4">
+          <div class="card-led"></div>
+          <div class="card-row"><div class="card-icon">&#128259;</div><div class="card-title">Windows Update<br>Cleaner</div></div>
+          <div class="card-desc">Limpa cache do Windows Update, Delivery Optimization e logs antigos.</div>
+          <div class="card-tags"><span class="tag ty">scan</span><span class="tag tb">update</span><span class="tag tp">prefetch</span></div>
+          <div class="card-last" id="last-windows-update-cleaner"></div>
+          <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('windows-update-cleaner','scan')">Scan</button><button class="qbtn" onclick="event.stopPropagation();quickRun('windows-update-cleaner','dry-run')">Dry Run</button></div>
+        </div>
+        <div class="card" onclick="openModal('recycle-bin-manager')" data-auto="recycle-bin-manager" style="--accent:#ffe66d">
+          <div class="card-led"></div>
+          <div class="card-row"><div class="card-icon">&#128465;</div><div class="card-title">Recycle Bin<br>Manager</div></div>
+          <div class="card-desc">Visualiza conteudo da lixeira e esvazia direto do painel.</div>
+          <div class="card-tags"><span class="tag ty">preview</span><span class="tag tb">empty</span><span class="tag tp">report</span></div>
+          <div class="card-last" id="last-recycle-bin-manager"></div>
+          <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('recycle-bin-manager','scan')">Scan</button><button class="qbtn" onclick="event.stopPropagation();quickRun('recycle-bin-manager','report')">Relatorio</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Limpeza de RAM -->
+    <section class="cat">
+      <div class="cat-head">
+        <span class="cat-emoji">&#129504;</span>
+        <span class="cat-name">Limpeza de RAM</span>
+        <span class="cat-desc">&mdash; libere memoria e otimize processos</span>
+      </div>
+      <div class="cards">
+        <div class="card" onclick="openModal('ram-liberator')" data-auto="ram-liberator" style="--accent:#ff8a5c">
+          <div class="card-led"></div>
+          <div class="card-row"><div class="card-icon">&#128296;</div><div class="card-title">RAM<br>Liberator</div></div>
+          <div class="card-desc">Identifica processos pesados, encerra e limpa clipboard.</div>
+          <div class="card-tags"><span class="tag ty">kill</span><span class="tag tb">flush</span><span class="tag tp">report</span></div>
+          <div class="card-last" id="last-ram-liberator"></div>
+          <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('ram-liberator','run')">Scan</button><button class="qbtn" onclick="event.stopPropagation();quickRun('ram-liberator','flush')">Flush</button></div>
+        </div>
+        <div class="card" onclick="openModal('service-optimizer')" data-auto="service-optimizer" style="--accent:#a29bfe">
+          <div class="card-led"></div>
+          <div class="card-row"><div class="card-icon">&#9881;</div><div class="card-title">Service<br>Optimizer</div></div>
+          <div class="card-desc">Audita servicos do Windows, classifica por impacto na RAM.</div>
+          <div class="card-tags"><span class="tag ty">audit</span><span class="tag tb">services</span><span class="tag tp">report</span></div>
+          <div class="card-last" id="last-service-optimizer"></div>
+          <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('service-optimizer','run')">Auditar</button><button class="qbtn" onclick="event.stopPropagation();quickRun('service-optimizer','report')">Relatorio</button></div>
+        </div>
+        <div class="card" onclick="openModal('browser-memory-guard')" data-auto="browser-memory-guard" style="--accent:#fd79a8">
+          <div class="card-led"></div>
+          <div class="card-row"><div class="card-icon">&#127760;</div><div class="card-title">Browser Memory<br>Guard</div></div>
+          <div class="card-desc">Monitora RAM de cada browser, tabs e oferece reinicio seguro.</div>
+          <div class="card-tags"><span class="tag ty">chrome</span><span class="tag tb">edge</span><span class="tag tp">report</span></div>
+          <div class="card-last" id="last-browser-memory-guard"></div>
+          <div class="card-quick"><button class="qbtn" onclick="event.stopPropagation();quickRun('browser-memory-guard','run')">Scan</button><button class="qbtn" onclick="event.stopPropagation();quickRun('browser-memory-guard','report')">Relatorio</button></div>
+        </div>
+      </div>
+    </section>
+
   </div>
 </div>
 </div>
@@ -964,7 +1034,7 @@ body {
 <script>
 const API = location.origin;
 const CIRC = 2 * Math.PI * 15.9;
-const DESTRUCTIVE = {'purge':true};
+const DESTRUCTIVE = {'purge':true,'empty':true};
 
 const META = {
   'downloads-organizer':{icon:'\u{1F4C2}',title:'Downloads Organizer',desc:'Organiza automaticamente os arquivos da pasta Downloads em 12 categorias (Docs, Images, Videos, Audio, Code, Archives, etc.). Suporta monitoramento em tempo real com watchdog e permite reverter a ultima organizacao.',presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'dry-run',label:'Dry Run',cls:'btn-o'},{id:'undo',label:'Undo',cls:'btn-p'}],info:[{t:'Categorias',v:'12 (Docs, Images, Videos, Audio, Code, Archives, Fonts, Data, 3D, Ebooks, Torrents, Others)'},{t:'Features',v:'Watch mode (tempo real), Undo (reverter), Manifesto JSON, Sufixos anti-sobrescrita'},{t:'Script',v:'downloads-organizer/organizer.py'},{t:'Deps',v:'watchdog (opcional, para --watch)'}]},
@@ -976,7 +1046,13 @@ const META = {
   'battery-monitor':{icon:'\u{1F50B}',title:'Battery Monitor',desc:'Monitora saude da bateria via psutil e WMI. Rastreia percentual de saude, mantem historico CSV e alerta para problemas.',hasReport:true,presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'},{id:'history',label:'Historico',cls:'btn-b'}],info:[{t:'Metricas',v:'Nivel %, saude %, plugado, tempo restante'},{t:'Alertas',v:'Bateria < 20%, saude < 50%, overcharging'},{t:'Historico',v:'CSV automatico por execucao'},{t:'Script',v:'battery-monitor/battery_monitor.py'}]},
   'wifi-monitor':{icon:'\u{1F4F6}',title:'WiFi Monitor',desc:'Usa netsh wlan e ping para medir qualidade da conexao WiFi. Parsing bilingue (PT/EN) para compatibilidade com locales do Windows.',hasReport:true,presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'},{id:'history',label:'Historico',cls:'btn-b'}],info:[{t:'Metricas',v:'Sinal %, latencia ms, perda de pacotes %'},{t:'Alertas',v:'Sinal < 50%, latencia > 100ms, perda > 10%'},{t:'Parsing',v:'Bilingue PT-BR/EN (regex adaptativo)'},{t:'Script',v:'wifi-monitor/wifi_monitor.py'}]},
   'auto-backup':{icon:'\u{1F4BC}',title:'Auto Backup',desc:'Backup incremental comparando mtime. Ignora .git, __pycache__, node_modules, .venv e extensoes temporarias.',hasReport:true,presets:[{id:'run',label:'Executar',cls:'btn-g'},{id:'dry-run',label:'Dry Run',cls:'btn-o'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'}],info:[{t:'Padrao',v:'Documents + Desktop -> pasta de backup'},{t:'Smart',v:'Pula inalterados (mtime), ignora lixo'},{t:'Relatorio',v:'Lista de arquivos copiados com tamanhos'},{t:'Script',v:'auto-backup/auto_backup.py'}]},
-  'run-all':{icon:'\u2B50',title:'Run All',desc:'Orquestrador que roda Downloads Organizer -> Duplicate Cleaner -> Disk Space Sentinel em sequencia com notificacao unica de resumo.',presets:[{id:'run',label:'Executar Tudo',cls:'btn-y'},{id:'dry-run',label:'Dry Run',cls:'btn-o'}],info:[{t:'Sequencia',v:'Organizer -> Cleaner -> Sentinel'},{t:'Config',v:'config.toml para personalizacao'},{t:'Notificacao',v:'Resumo unico ao final'},{t:'Script',v:'run_all.py'}]}
+  'run-all':{icon:'\u2B50',title:'Run All',desc:'Orquestrador que roda Downloads Organizer -> Duplicate Cleaner -> Disk Space Sentinel em sequencia com notificacao unica de resumo.',presets:[{id:'run',label:'Executar Tudo',cls:'btn-y'},{id:'dry-run',label:'Dry Run',cls:'btn-o'}],info:[{t:'Sequencia',v:'Organizer -> Cleaner -> Sentinel'},{t:'Config',v:'config.toml para personalizacao'},{t:'Notificacao',v:'Resumo unico ao final'},{t:'Script',v:'run_all.py'}]},
+  'large-file-hunter':{icon:'\u{1F50E}',title:'Large File Hunter',desc:'Varre qualquer pasta e lista os maiores arquivos. Mostra uso por subpasta e permite mover ou deletar.',hasReport:true,presets:[{id:'run',label:'Scan',cls:'btn-g'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'}],info:[{t:'Default',v:'Downloads (>50MB)'},{t:'Formato',v:'Top 20 maiores arquivos'},{t:'Uso',v:'Treemap de pastas'},{t:'Script',v:'large-file-hunter/hunter.py'}]},
+  'windows-update-cleaner':{icon:'\u{1F503}',title:'Windows Update Cleaner',desc:'Limpa cache do Windows Update, Delivery Optimization, Prefetch, Windows Temp e logs antigos do sistema.',hasReport:true,presets:[{id:'scan',label:'Scan',cls:'btn-b'},{id:'run',label:'Limpar',cls:'btn-g'},{id:'dry-run',label:'Dry Run',cls:'btn-o'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'}],info:[{t:'Alvos',v:'6 caches do sistema'},{t:'WinUpdate',v:'SoftwareDistribution/Download'},{t:'Prefetch',v:'C:/Windows/Prefetch'},{t:'Script',v:'windows-update-cleaner/update_cleaner.py'}]},
+  'recycle-bin-manager':{icon:'\u{1F5D1}',title:'Recycle Bin Manager',desc:'Visualiza conteudo da lixeira com preview dos itens, tamanho total e opcao de esvaziar direto do painel.',hasReport:true,presets:[{id:'scan',label:'Scan',cls:'btn-b'},{id:'empty',label:'Esvaziar',cls:'btn-p'},{id:'dry-run',label:'Dry Run',cls:'btn-o'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'}],info:[{t:'API',v:'Shell.Application COM'},{t:'Opcoes',v:'Preview antes de esvaziar'},{t:'Seguranca',v:'Confirm dialog'},{t:'Script',v:'recycle-bin-manager/recycle_bin.py'}]},
+  'ram-liberator':{icon:'\u{1F528}',title:'RAM Liberator',desc:'Identifica processos consumindo muita RAM, permite encerrar direto do painel. Flush de clipboard.',hasReport:true,presets:[{id:'run',label:'Scan Processos',cls:'btn-g'},{id:'flush',label:'Flush Clipboard',cls:'btn-o'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'}],info:[{t:'Threshold',v:'>500 MB por processo'},{t:'Protecao',v:'Processos do sistema protegidos'},{t:'Flush',v:'Limpa clipboard e working set'},{t:'Script',v:'ram-liberator/ram_liberator.py'}]},
+  'service-optimizer':{icon:'\u2699',title:'Service Optimizer',desc:'Audita servicos do Windows rodando, classifica por impacto na RAM e identifica servicos seguros para desativar.',hasReport:true,presets:[{id:'run',label:'Auditar',cls:'btn-g'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'}],info:[{t:'Conhecidos',v:'14 servicos pesados mapeados'},{t:'Protecao',v:'Servicos criticos marcados'},{t:'Exemplos',v:'SysMain, WSearch, DiagTrack'},{t:'Script',v:'service-optimizer/service_optimizer.py'}]},
+  'browser-memory-guard':{icon:'\u{1F310}',title:'Browser Memory Guard',desc:'Monitora consumo de RAM de cada browser (Chrome, Edge, Firefox), numero de processos/tabs e oferece reinicio seguro.',hasReport:true,presets:[{id:'run',label:'Scan',cls:'btn-g'},{id:'report',label:'Gerar Relatorio',cls:'btn-b'}],info:[{t:'Browsers',v:'Chrome, Edge, Firefox, Brave, Opera'},{t:'Metricas',v:'RAM, CPU%, processos, tabs'},{t:'Reinicio',v:'Preserva abas abertas'},{t:'Script',v:'browser-memory-guard/browser_guard.py'}]},
 };
 
 let hist = [];
