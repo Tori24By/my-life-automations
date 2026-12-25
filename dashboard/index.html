@@ -69,17 +69,19 @@ body {
 }
 .header-btn {
   font-family: var(--font-pixel);
-  font-size: .38rem;
-  padding: 4px 10px;
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  background: var(--bg2);
+  font-size: .36rem;
+  padding: 6px 14px;
+  border: 1px solid rgba(240,200,68,.3);
+  border-radius: 20px;
+  background: rgba(240,200,68,.08);
   color: var(--gold);
   cursor: pointer;
-  transition: all .2s;
+  transition: all .3s;
+  backdrop-filter: blur(4px);
+  letter-spacing: .5px;
 }
-.header-btn:hover { background: rgba(240,200,68,.2); transform: translateY(-1px) }
-.header-btn.active { background: rgba(240,200,68,.3); border-color: var(--gold) }
+.header-btn:hover { background: rgba(240,200,68,.2); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(240,200,68,.2); border-color: var(--gold) }
+.header-btn.active { background: rgba(240,200,68,.3); border-color: var(--gold); box-shadow: 0 0 10px rgba(240,200,68,.3) }
 
 /* ── System health summary ── */
 .health-row {
@@ -87,10 +89,16 @@ body {
   align-items: center;
   justify-content: center;
   gap: .5rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.2rem;
   font-family: var(--font-pixel);
-  font-size: .55rem;
+  font-size: .3rem;
   color: var(--dim);
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: rgba(0,0,0,.3);
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
 }
 .health-dot {
   width: 8px; height: 8px;
@@ -1251,6 +1259,7 @@ body {
 .yt-link:hover { background:rgba(255,0,0,.18); border-color:#ff4444; transform:translateY(-1px) }
 .yt-icon { font-size:1rem }
 .yt-link { cursor:pointer }
+.yt-link.yt-active { background:rgba(255,0,0,.25); border-color:#ff4444; color:#ff6666 }
 .yt-player-wrap { box-shadow: 0 4px 20px rgba(0,0,0,.5) }
 
 /* ── Run detail popup ── */
@@ -1844,15 +1853,21 @@ body {
   <div class="folder-body">
     <div class="yt-music-panel">
       <div class="yt-music-links">
-        <a href="https://music.youtube.com" target="_blank" rel="noopener" class="yt-link"><span class="yt-icon">&#127968;</span> Home</a>
-        <a href="https://music.youtube.com/library" target="_blank" rel="noopener" class="yt-link"><span class="yt-icon">&#128218;</span> Biblioteca</a>
-        <a href="https://music.youtube.com/liked" target="_blank" rel="noopener" class="yt-link"><span class="yt-icon">&#10084;</span> Curtidas</a>
-        <a href="https://music.youtube.com/history" target="_blank" rel="noopener" class="yt-link"><span class="yt-icon">&#128336;</span> Historico</a>
-        <a href="https://music.youtube.com/explore" target="_blank" rel="noopener" class="yt-link"><span class="yt-icon">&#128269;</span> Explorar</a>
+        <button class="yt-link yt-active" onclick="ytNav('sakanaction')" id="ytNavSakanaction"><span class="yt-icon">&#127925;</span> Sakanaction</button>
+        <button class="yt-link" onclick="ytNav('lofi')" id="ytNavLofi"><span class="yt-icon">&#127968;</span> Lo-Fi</button>
+        <button class="yt-link" onclick="ytNav('study')" id="ytNavStudy"><span class="yt-icon">&#128218;</span> Estudo</button>
+        <button class="yt-link" onclick="ytNav('chill')" id="ytNavChill"><span class="yt-icon">&#10084;</span> Chill</button>
+        <button class="yt-link" onclick="ytNav('anime')" id="ytNavAnime"><span class="yt-icon">&#127916;</span> Anime</button>
+        <button class="yt-link" onclick="ytNav('kpop')" id="ytNavKpop"><span class="yt-icon">&#128269;</span> K-Pop</button>
+      </div>
+      <div style="display:flex;gap:.4rem;margin-top:.5rem;align-items:center">
+        <input type="text" id="ytCustomUrl" placeholder="Cole link do YouTube ou playlist..." style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:5px 10px;font-size:.85rem;font-family:var(--font-mono)">
+        <button class="yt-link" onclick="ytPlayCustom()"><span class="yt-icon">&#9654;</span> Tocar</button>
+        <button class="yt-link" onclick="window.open('https://music.youtube.com','_blank')" style="opacity:.6"><span class="yt-icon">&#128279;</span> YT Music</button>
       </div>
       <div class="yt-music-embed" style="margin-top:.6rem">
-        <div class="yt-player-wrap" style="position:relative;width:100%;padding-bottom:56.25%;border-radius:8px;overflow:hidden;background:#111">
-          <iframe id="ytPlayerFrame" src="https://www.youtube.com/embed/videoseries?list=PLofht4PTcKYnaH8w5olJCI-wUVxuoMHqM&autoplay=0" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+        <div class="yt-player-wrap" style="position:relative;width:100%;padding-bottom:50%;border-radius:8px;overflow:hidden;background:#111">
+          <iframe id="ytPlayerFrame" src="https://www.youtube.com/embed/LIlZCmETvsY?autoplay=0" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
         </div>
       </div>
     </div>
@@ -2581,38 +2596,35 @@ async function runCategory(catId, btn){
 }
 
 /* ── Project Graph (animated force-directed) ── */
-const YT_PLAYLISTS = {
-  lofi: {id:'RDCLAK5uy_mfut9V_o1n9nSYNfB3JOJ6fvJaYwQ8HFE', name:'Lo-Fi Mix'},
-  study: {id:'RDCLAK5uy_mkD-b8bHZ6_j5mBMU1RPGO_SOLcp3JLHc', name:'Study Beats'},
-  chill: {id:'RDCLAK5uy_m1LnZ0YWnOOhPLq12NqGWstIoP1gSKBo8', name:'Chill Vibes'},
-  focus: {id:'RDCLAK5uy_m9hbJID4jnY8r8sNVFb-OfYwDJ2MRJEE0', name:'Deep Focus'},
-  jazz: {id:'RDCLAK5uy_nMiVXkBXvbbmPSCGbpJla7kqnfD-bJWTzs', name:'Jazz & Coffee'},
-  kpop: {id:'RDCLAK5uy_l2gVFYeLsFwAOGN-ydDq8h3SjxXnXEzqM', name:'K-Pop Hits'},
-  anime: {id:'RDCLAK5uy_ndsWRvNLe-9HXFEHbCAJ4nOqMIlFNH0IA', name:'Anime OST'}
+const YT_NAV = {
+  sakanaction: {vid:'LIlZCmETvsY'},
+  lofi: {vid:'jfKfPfyJRdk'},
+  study: {vid:'n61ULFL0wSQ'},
+  chill: {vid:'DEWzT4GQirk'},
+  anime: {vid:'sI3jFhHIG7w'},
+  kpop: {vid:'mHVFVfYhVpE'}
 };
-function ytLoadCategory(cat){
-  const pl = YT_PLAYLISTS[cat];
-  if(!pl) return;
+function ytNav(key){
+  const d = YT_NAV[key]; if(!d) return;
   document.querySelectorAll('.yt-music-links .yt-link').forEach(b=>b.classList.remove('yt-active'));
-  const btn = document.getElementById('ytCat'+cat.charAt(0).toUpperCase()+cat.slice(1));
+  const cap = key.charAt(0).toUpperCase()+key.slice(1);
+  const btn = document.getElementById('ytNav'+cap);
   if(btn) btn.classList.add('yt-active');
   const f = document.getElementById('ytPlayerFrame');
-  if(f) f.src = 'https://www.youtube.com/embed/videoseries?list='+pl.id+'&autoplay=1&loop=1';
-  document.getElementById('ytNowPlaying').textContent = 'Tocando: '+pl.name;
+  if(!f) return;
+  if(d.list) f.src='https://www.youtube.com/embed/videoseries?list='+d.list+'&autoplay=1';
+  else f.src='https://www.youtube.com/embed/'+d.vid+'?autoplay=1';
 }
-function ytLoadCustom(){
+function ytPlayCustom(){
   const input = document.getElementById('ytCustomUrl').value.trim();
   if(!input) return;
-  let src = '';
+  const f = document.getElementById('ytPlayerFrame'); if(!f) return;
   const listMatch = input.match(/[?&]list=([a-zA-Z0-9_-]+)/);
   const vidMatch = input.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]+)/);
-  if(listMatch) src = 'https://www.youtube.com/embed/videoseries?list='+listMatch[1]+'&autoplay=1';
-  else if(vidMatch) src = 'https://www.youtube.com/embed/'+vidMatch[1]+'?autoplay=1';
-  else src = 'https://www.youtube.com/embed/videoseries?list='+input+'&autoplay=1';
-  const f = document.getElementById('ytPlayerFrame');
-  if(f) f.src = src;
+  if(listMatch) f.src='https://www.youtube.com/embed/videoseries?list='+listMatch[1]+'&autoplay=1';
+  else if(vidMatch) f.src='https://www.youtube.com/embed/'+vidMatch[1]+'?autoplay=1';
+  else f.src='https://www.youtube.com/embed/'+input+'?autoplay=1';
   document.querySelectorAll('.yt-music-links .yt-link').forEach(b=>b.classList.remove('yt-active'));
-  document.getElementById('ytNowPlaying').textContent = 'Tocando: Custom';
 }
 
 function openProjectFolder(scope){
